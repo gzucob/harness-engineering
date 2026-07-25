@@ -1,0 +1,26 @@
+# Workshop reference material (not part of any skill's distributed content)
+harness-engineering-article.txt
+
+# Disposable sandbox for testing the plugin against this repo — never
+# committed, on any branch. See docs/rules/RULES_TESTING.md.
+test/
+
+# Harness-specific LOCAL settings — describe one machine, not the project.
+# settings.json is deliberately NOT ignored: shared project permissions belong
+# in the repo.
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

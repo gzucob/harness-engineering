@@ -1,0 +1,55 @@
+# Axis 3 — Source of truth
+# One fact, one place. Decision, state, pending work and rule each have a home.
+
+- id: adr-directory-exists
+  axis: truth
+  title: Decisions are recorded where the agent can read them
+  detect:
+    type: file_exists
+    path: docs/adr
+  why: >
+    A decision that lives only in someone's head, or in a chat, does not exist
+    for an agent running inside the repository. It will be re-litigated, and
+    usually reversed by accident.
+  severity: MEDIUM
+  message: >
+    No docs/adr/ directory. Architectural decisions are not recorded where an
+    agent can find them, so the reasoning behind the current design is lost.
+    Fix: record the next decision that is expensive to reverse as
+    docs/adr/0001-<title>.md, with Context / Decision / Consequences.
+  recipe: adr-bootstrap
+
+- id: adr-numbering
+  axis: truth
+  title: ADRs follow NNNN-kebab-title.md
+  detect:
+    type: glob_count
+    pattern: "docs/adr/[0-9][0-9][0-9][0-9]-*.md"
+    pass_if: "> 0"
+  why: >
+    Ordering is the only cheap way to read a decision log chronologically, and
+    stable filenames are what lets one ADR supersede another by name.
+  severity: LOW
+  message: >
+    docs/adr/ exists but holds no file matching NNNN-kebab-title.md.
+    Fix: rename existing records to the numbered form. Do not renumber later —
+    numbers are identifiers, not ordering hints.
+  recipe: adr-bootstrap
+
+- id: no-handwritten-state
+  axis: truth
+  title: Current state is generated, not written by hand
+  detect:
+    type: glob_count
+    pattern: "{STATUS.md,PROGRESS.md,ROADMAP.md,PLANO.md,TODO.md}"
+    pass_if: "== 0"
+  why: >
+    Prose describing current state is stale the day after it is written, and it
+    is a dangerous attraction — whoever arrives first reads it as current.
+  severity: MEDIUM
+  message: >
+    Found a hand-written state file ({{path}}). It mixes decision, state and
+    pending work, and all three rot together.
+    Fix: decisions become ADRs, pending work becomes issues, state becomes the
+    output of a command. Then retire the file — git history keeps the body.
+  recipe: retire-state-file

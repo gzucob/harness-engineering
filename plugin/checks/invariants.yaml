@@ -1,0 +1,72 @@
+# Axis 4 — Architectural invariants
+# A rule that only exists in prose is a suggestion. A rule that breaks the build
+# is an invariant.
+
+- id: boundary-test-exists
+  axis: invariants
+  scope: package                    # each package owns its own boundary tool
+  title: Layer and context boundaries are enforced mechanically
+  detect:
+    type: glob_count
+    pattern: "{**/*arch*test*,**/*architecture*test*,**/.importlinter,**/deptrac.yaml,**/.dependency-cruiser.*,**/packwerk.yml}"
+    pass_if: "> 0"
+  why: >
+    Boundaries agreed in conversation decay silently. Nothing in the code
+    announces that this import was not supposed to exist, so the next agent
+    copies the pattern it finds.
+  severity: HIGH
+  message: >
+    No architectural fitness function found — nothing fails the build when a
+    module reaches into another's internals.
+    Fix: add the boundary test for this stack (ArchUnit or Spring Modulith for
+    Java, import-linter for Python, dependency-cruiser for JS/TS, Deptrac for
+    PHP, Packwerk for Ruby). Start by encoding the boundaries that already hold.
+  recipe: boundary-test
+
+- id: traps-documented
+  axis: invariants
+  title: Non-obvious constraints are written down
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+    pattern: "(?i)^#{1,6}\\s+.*\\b(traps?|gotchas?|constraints?|pitfalls?|caveats?|footguns?|what not to do)"
+    pass_if: "> 0"
+  why: >
+    Layers can be deduced by reading code. Traps cannot — multi-tenancy scoping,
+    a table that is a cache of an external identity, no staging environment.
+    A newcomer breaks them at the first opportunity because nothing tells them.
+    They count wherever the index routes: a "What Not to Do" heading in the index,
+    or a "Gotchas" section in a rule file, is the property, not the literal word
+    "Traps" in one file.
+  severity: MEDIUM
+  message: >
+    No documented traps found in the index or the rule files it routes to.
+    Constraints that nothing in the code reveals are being carried by whoever
+    remembers them.
+    Fix: list the non-obvious ones, and point each at the rule and, where it
+    exists, the script that verifies it. A trap without verification is a
+    warning; with verification it is an invariant.
+  recipe: traps-section
+
+- id: coverage-gate-reachable
+  axis: invariants
+  scope: package                    # each package configures its own gate
+  title: The coverage gate is one a real project can pass
+  detect:
+    type: file_contains
+    pattern: "(?i)(fail[-_]under|minimum-coverage|coverageThreshold|<minimum>)\\s*[=:> ]+\\s*(9[0-9]|100)"
+    path: "{Makefile,pyproject.toml,package.json,pom.xml,jest.config.js,vitest.config.ts,setup.cfg,tox.ini,pytest.ini}"
+    pass_if: "== 0"
+  why: >
+    A gate nobody can pass does not get respected, it gets switched off — and it
+    takes the credibility of every other gate with it. Coverage also measures
+    lines executed, not behaviour verified.
+  severity: MEDIUM
+  message: >
+    A project-wide coverage gate of 90%+ is configured. On any codebase not
+    already there, this is unreachable, and unreachable gates get disabled.
+    Fix: gate the diff instead — changed lines must be covered — and ratchet the
+    total so it may not fall. Both are passable today at any starting point.
+  recipe: coverage-ratchet

@@ -1,0 +1,43 @@
+# Axis 6 — Exec plans
+# The plan as a versioned artifact, so a multi-hour task can be resumed with
+# no external context — not a status re-explained to the agent every session.
+
+- id: plans-directory-exists
+  axis: plans
+  title: Work handed to an agent has a versioned plan artifact
+  detect:
+    type: file_exists
+    path: docs/plans
+  why: >
+    A task's context — what was tried, what got blocked, what was decided
+    mid-task — otherwise lives only in a chat that dies with the session.
+    Whoever resumes tomorrow, human or agent, starts from zero at the cost of
+    the first attempt.
+  severity: MEDIUM
+  message: >
+    No docs/plans/ directory. Multi-hour agent work has nowhere to record a
+    done criterion, a progress log, or the decisions made along the way.
+    Fix: create docs/plans/ (and docs/plans/done/ once plans start closing),
+    and write the next task over roughly an hour of agent work as a plan
+    before the code.
+  recipe: exec-plan-template
+
+- id: plans-have-progress-log
+  axis: plans
+  title: Active plans record blockers, not just the intended steps
+  detect:
+    type: file_contains
+    path: docs/plans/*.md
+    pattern: "(?i)^#{1,6}\\s+.*progress log"
+    pass_if: "> 0"
+  why: >
+    The steps say what was intended; the log says what actually happened —
+    including where it got blocked and why the blueprint changed. That is the
+    part a resuming agent needs most, and the part most often left out,
+    because narrating a blocker feels like admitting the plan was wrong.
+  severity: LOW
+  message: >
+    No "Progress log" section found across docs/plans/*.md.
+    Fix: add one to the active plan and update it as work happens — blockers
+    included, not just what went well.
+  recipe: exec-plan-template

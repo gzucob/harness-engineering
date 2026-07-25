@@ -1,0 +1,77 @@
+# Axis 5 — Feedback loops
+# Agent writes -> validates locally -> fixes -> CI confirms. Fixing is cheap,
+# waiting is expensive.
+
+- id: quality-gate-exists
+  axis: feedback
+  title: One command runs what CI runs
+  detect:
+    type: glob_count
+    pattern: "{Makefile,justfile,Taskfile.yml,package.json,pyproject.toml,pom.xml,build.gradle,build.gradle.kts}"
+    pass_if: "> 0"
+  why: >
+    If validation only happens in CI, the loop has minutes of latency and the
+    agent is blind in between. It starts assuming it passed.
+  severity: HIGH
+  message: >
+    No task runner found, so there is no single command an agent can run to know
+    whether its change is good.
+    Fix: expose one command that runs exactly what CI runs, ordered cheapest
+    first — lint, format, types, tests.
+  recipe: quality-gate
+
+- id: git-hooks-versioned
+  axis: feedback
+  title: Git hooks come with the clone
+  detect:
+    type: command
+    run: git config --get core.hooksPath
+    pass_if: "!= ''"
+  why: >
+    .git/hooks is not versioned, so a guarantee that lives only there protects
+    exactly one machine. Git is also the one trigger every agent shares — a hook
+    registered in one harness does not fire while you work in another.
+  severity: MEDIUM
+  message: >
+    core.hooksPath is not set, so any git hook here is local to one machine and
+    absent from every clone.
+    Fix: move hooks into a versioned directory and point core.hooksPath at it.
+    Guarantees belong at the git level; harness hooks are fast feedback on top.
+  recipe: git-hook-tier
+
+- id: ci-exists
+  axis: feedback
+  title: CI confirms what the agent already validated locally
+  detect:
+    type: glob_count
+    pattern: "{.github/workflows/*.y*ml,.gitlab-ci.yml,Jenkinsfile,.circleci/config.yml}"
+    pass_if: "> 0"
+  why: >
+    CI is the guarantee, not the workspace. Without it nothing stops a change
+    that only passed on one machine.
+  severity: MEDIUM
+  message: >
+    No CI configuration found. Nothing independently verifies a change before it
+    merges.
+    Fix: run the same single quality-gate command CI-side. If they can diverge,
+    the local command lies with confidence.
+  recipe: quality-gate
+
+- id: secrets-not-committable
+  axis: feedback
+  title: Secrets cannot be committed by accident
+  detect:
+    type: file_contains
+    path: .gitignore
+    pattern: "^\\.env"
+    pass_if: "> 0"
+  why: >
+    An agent commits what it is not told to avoid, and a leaked secret is not
+    reversible by reverting the commit.
+  severity: HIGH
+  message: >
+    .env is not ignored, so an agent can commit local environment files holding
+    credentials.
+    Fix: ignore them, and add a pre-commit check that blocks the specific files
+    this project must never publish — inventory them first, do not copy a list.
+  recipe: precommit-guard

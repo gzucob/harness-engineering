@@ -1,0 +1,80 @@
+# Axis 1 — Repository structure
+# Does the agent get a map, or a 1,000-page manual?
+
+- id: sot-exists
+  axis: structure
+  title: The repository has a source-of-truth index
+  detect:
+    type: file_exists
+    path: "{{sot}}"
+  why: >
+    An agent that never loaded a rule does not know it exists, and will conclude
+    nothing was required of it. Without an index there is no entry point at all.
+  severity: HIGH
+  message: >
+    No source-of-truth index found. Agents working here start with no map and
+    infer the conventions from whatever file they happen to open first.
+    Fix: create the index for the agent you use (CLAUDE.md, AGENTS.md), as a
+    router — purpose, rules index, commands, what not to do.
+  recipe: lean-index
+
+- id: sot-size
+  axis: structure
+  title: The index stays short enough to read every session
+  detect:
+    type: file_line_count
+    path: "{{sot}}"
+    pass_if: "<= 120"
+  why: >
+    Context is scarce. An index the agent reads every session competes with the
+    code for it. Past ~120 lines the file stopped routing and started teaching.
+  severity: MEDIUM
+  message: >
+    {{path}} is {{actual}} lines; an index routes, it does not teach.
+    Fix: move durable rules into docs/rules/*.md and leave a Rules Index table
+    pointing at them.
+  recipe: lean-index
+
+- id: rules-have-scope
+  axis: structure
+  title: Every rule file declares what it applies to
+  detect:
+    type: frontmatter_has
+    pattern: "{{rules}}"
+    keys: [ description, applies_to ]
+  why: >
+    Without a declared scope the agent cannot tell which rule to load for which
+    change, so it either loads everything (wasting context) or nothing.
+    The rule files are wherever the index routes — `.claude/rules/` on a stock
+    Claude Code project, `docs/rules/` in the docs-centric layout — so this reads
+    `{{rules}}`, not a hardcoded directory.
+  severity: MEDIUM
+  message: >
+    One or more of your rule files ({{rules}}) are missing `description` or
+    `applies_to` in their frontmatter.
+    Fix: add both. `applies_to` is a glob over the files the rule governs.
+  recipe: rules-index
+
+- id: no-duplicated-config
+  axis: structure
+  title: Only one config file carries the rules; the rest point at it
+  detect:
+    type: file_line_count
+    path: "{{other_agent_files}}"
+    pass_if: "<= 24"
+  why: >
+    A second (or third) agent config file existing at once is sanctioned —
+    the second agent's arrival is exactly what creates it. What it forbids is
+    that file holding a second copy of the rules instead of a pointer. Counting
+    *how many* such files exist cannot tell a pointer from a copy; a pointer has
+    no state to diverge, so it never grows — a copy does. 24 lines covers a
+    handful of 4-6 line pointers; past it, one of them has grown real rules.
+  severity: MEDIUM
+  message: >
+    {{actual}} lines total across the non-source agent config files
+    ({{path}}). A pointer repeats no rule and stays a few lines; this has grown
+    past what pointing requires, which means at least one of them now disagrees
+    with {{sot}} about something, or will within months.
+    Fix: keep {{sot}} as the source and cut every other file back to a 4-6 line
+    pointer naming it, repeating nothing.
+  recipe: config-pointers

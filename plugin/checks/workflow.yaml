@@ -1,0 +1,49 @@
+# Axis 8 — Human-agent workflow
+# Humans steer, agents execute. Different harnesses have different
+# mechanisms — the obligation has to be written down where a harness with no
+# mechanism can still find it.
+
+- id: safety-nets-documented
+  axis: workflow
+  title: Obligations no single harness enforces are written down anyway
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+    pattern: "(?i)^#{1,6}\\s+.*safety nets?"
+    pass_if: "> 0"
+  why: >
+    One harness runs hooks automatically; another runs nothing. An agent that
+    never loaded a rule does not know it exists, and concludes nothing was
+    required of it — declaring the obligation in the index, separately from
+    the mechanism, is what an agent with no hook still has to go on.
+  severity: LOW
+  message: >
+    No "Safety nets" section found in {{sot}} or {{rules}}.
+    Fix: add a table — obligation, how your harness may enforce it, what you
+    run yourself when it can't — so an agent without the hook still knows
+    what it is responsible for.
+  recipe: safety-nets-table
+
+- id: harness-permission-allowlist
+  axis: workflow
+  title: The harness's command allowlist is configured, not answered prompt by prompt
+  detect:
+    type: file_contains
+    path: "{.claude/settings.json,.claude/settings.local.json}"
+    pattern: "\"allow\""
+    pass_if: "> 0"
+  why: >
+    A permission prompt on every command is what breaks an agent-reviewed or
+    autonomous loop — the agent stops and waits on the happy path, not just
+    the risky one. A repo with no such settings file at all is `unknown`
+    here, not a failure: it may simply be using a harness without this
+    mechanism.
+  severity: LOW
+  message: >
+    .claude/settings.json exists but has no "allow" list.
+    Fix: add one for the commands this project's quality gate and hooks
+    actually run (git, the task runner, the test command) so the happy path
+    stops prompting.
+  recipe: permission-allowlist

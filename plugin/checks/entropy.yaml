@@ -1,0 +1,45 @@
+# Axis 7 — Anti-entropy
+# The agent replicates the pattern it finds, including the bad one. Debt with
+# agents grows by replication, not addition — continuous collection instead
+# of a Friday cleanup is what keeps up with that.
+
+- id: golden-principles-documented
+  axis: entropy
+  title: A few mechanical principles exist for anti-entropy to measure against
+  detect:
+    type: glob_count
+    pattern: "{docs/principles/golden-principles.md,docs/design/golden-principles.md}"
+    pass_if: "> 0"
+  why: >
+    Anti-entropy has nothing to measure without a small, opinionated,
+    mechanical rule set to check drift against. "Prefer a shared utility over
+    a copied helper" is checkable; "write good code" is not — and a vague
+    principle produces a cleanup task with nothing precise to point at.
+  severity: LOW
+  message: >
+    No golden-principles document found. Without a few named, mechanical
+    rules, there is nothing for a periodic cleanup task to measure drift
+    against, so cleanup stays a manual chore someone has to remember to do.
+    Fix: write docs/principles/golden-principles.md with the handful of rules
+    the team already enforces in code review today.
+  recipe: golden-principles
+
+- id: cleanup-task-scheduled
+  axis: entropy
+  title: Cleanup runs continuously instead of piling up for a person
+  detect:
+    type: glob_count
+    pattern: "{.github/workflows/*cleanup*,.github/workflows/*entropy*,.github/workflows/*anti-entropy*}"
+    pass_if: "> 0"
+  why: >
+    OpenAI's own team spent 20% of the week, every Friday, cleaning up
+    generated-code residue — and it did not scale. A small scheduled task
+    that measures drift and opens a small, reviewable PR does, because it pays
+    the debt in daily instalments instead of a quarterly explosion.
+  severity: LOW
+  message: >
+    No scheduled cleanup/anti-entropy workflow found.
+    Fix: add a periodic job that reruns the invariants (axis 4) and the
+    per-domain quality score (axis 2), opening a PR only for what a mechanical
+    check can point at precisely — never a rewrite of what merely looks ugly.
+  recipe: anti-entropy-task

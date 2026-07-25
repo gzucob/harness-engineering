@@ -1,0 +1,49 @@
+# Axis 2 — Agent legibility
+# "Anything it can't access in-context while running effectively doesn't
+# exist." Knowledge that only lives in a head, or in Notion, does not exist
+# to an agent running inside the repository.
+
+- id: core-beliefs-exists
+  axis: legibility
+  title: Core beliefs are written where the agent can read them
+  detect:
+    type: glob_count
+    pattern: "{docs/design/core-beliefs.md,docs/design-docs/core-beliefs.md,docs/core-beliefs.md}"
+    pass_if: "> 0"
+  why: >
+    "What good code means here" — what counts as a smell, why this project
+    prefers X over Y — usually lives in whoever has been here longest, not in
+    the repository. An agent cannot read a person's head; if it is not in the
+    clone, it does not exist to the agent, however well the team understands
+    it.
+  severity: MEDIUM
+  message: >
+    No core-beliefs document found. The team's own definition of good code is
+    not written down where an agent can load it, so the agent has nothing to
+    stop it from replicating a bad pattern simply because the pattern is
+    already in the repo.
+    Fix: write docs/design/core-beliefs.md with beliefs the team already
+    shares — do not invent new ones to fill it.
+  recipe: core-beliefs
+
+- id: no-external-knowledge-links
+  axis: legibility
+  title: The index does not send the agent to knowledge outside the clone
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+    pattern: "(?i)(notion\\.so|docs\\.google\\.com|confluence\\.|slack\\.com/archives)"
+    pass_if: "== 0"
+  why: >
+    A rule that says "see the Notion doc for the full policy" sends a human
+    somewhere useful and an agent nowhere — it cannot open that link, and it
+    proceeds as if no policy exists at all.
+  severity: MEDIUM
+  message: >
+    {{path}} links out to knowledge the agent cannot open ({{actual}}
+    occurrence(s) of a Notion/Google Docs/Confluence/Slack link).
+    Fix: migrate the content itself into versioned markdown in the repo, then
+    point the rule at that path instead of the external link.
+  recipe: bring-knowledge-inside
