@@ -24,7 +24,8 @@ still unbuilt work (see Status). The simplest way to use it today:
 | `harness-engineering` | The front door — detects project state and routes to the skill below that fits | Nothing directly — it dispatches |
 | `harness-doctor` | Scores the environment across 8 axes | `harness-engineering/doctor-report.md` |
 | `harness-advise` | Turns failing checks into written proposals | `harness-engineering/proposals/*.md` — **nothing else** |
-| `harness-cookme` | Pre-code project → short intent interview → docs + a build plan | `harness-engineering/proposed-docs/` + `action-plan.md` — or, only with explicit authorization asked fresh every run, the real `docs/` and top-level file |
+| `harness-cookme` | Pre-code project → short intent interview → docs + a build plan | `harness-engineering/proposed-docs/` (or the real `docs/`, only with authorization asked fresh every run) + `action-plan.md` + a real proposal per confirmed principle in `harness-engineering/proposals/` — and, under a second, separate authorization, can dispatch `harness-adopt` to build a chosen subset for real |
+| `harness-adopt` | Builds one `accepted` proposal for real: applies its recipe, verifies the done criterion, one commit | Whatever that proposal's `touches:` declared — the only skill (besides `harness-cookme`'s own authorized paths) allowed to write outside `harness-engineering/` |
 | `harness-contribution` | The plugin misbehaved on a real project → opens an issue against this repo | Nothing in your project — a GitHub issue here |
 
 **On an existing project, nothing is changed** unless `harness-cookme`'s
@@ -41,11 +42,22 @@ fix the underlying problem and it closes itself on the next run.
 Early. Per `docs/plans/001-plano-de-implementacao.md`: Phases 0–2 are closed —
 `doctor` and `advise` work end to end. Phase 3 (safe to run twice) has its
 schema and skill written but has not yet passed its exit criterion (three runs
-against a real external repository). Phase 4 (`adopt`) has not started. Phase 5
-(the recipe library) has just begun — 1 of 18 mapped recipes written, none
-validated against a fixture yet. Phase 6 has a partial answer already —
-`harness-cookme` — built out of order when the entry points were merged into one
-front door.
+against a real external repository). Phase 4 (`adopt`) is designed and
+validated once, against a real external fixture — one accepted proposal built
+and committed for real, done criterion checked, nothing written outside what
+it declared. It needs a second fixture on a very different stack to close for
+good. Phase 5 (the recipe library) changed shape: instead of a fixed list of
+named recipes, every check without one now resolves through `bespoke-fix`, a
+generic recipe that researches the right technique for the project in front of
+it instead of following a guess written in advance. A named recipe is only
+written once the same concrete fix has worked, for real, on 2+ different real
+projects — evidence first, never speculatively. 5 recipes are written this
+way so far, 2 of them proven against a real fixture. Phase 6 has a partial
+answer already — `harness-cookme` — built out of order when the entry points
+were merged into one front door. It now also writes a real proposal per
+confirmed principle and, under its own explicit per-run authorization, can
+dispatch `harness-adopt` to build a chosen subset for real — none of that has
+run against a real pre-code project yet.
 
 The checks have been run against exactly one repository — this one. Expect false
 positives. Reporting them is the point: see `harness-contribution`.
@@ -57,14 +69,15 @@ Also from `docs/plans/001-plano-de-implementacao.md`, roughly in order:
 - **Validate Phase 3 for real** — three runs against an external repository,
   confirming no duplicate proposals, no resurrected rejections, and that a
   hand-fixed problem closes itself.
-- **`adopt`** (Phase 4) — apply an accepted proposal for real: one proposal, one
-  commit, touching only what it declared.
-- **Grow the recipe library** (Phase 5) — 17 more recipes, each written and then
-  proven against 2–3 fixture repositories (Java, Node, a messy legacy one)
-  before being trusted.
-- **Close `harness-cookme`'s loop** (Phase 6) — its `action-plan.md` already
-  points at recipes like `quality-gate` and `boundary-test`; they still need to
-  exist (Phase 5) and need an engine to run them (Phase 4).
+- **Close `adopt`** (Phase 4) — prove it against a second, very different
+  fixture (Java, or a messy legacy repo). Its `scope: package` path (checks
+  that measure per package in a monorepo) has never been exercised yet.
+- **Prove `bespoke-fix` for real** (Phase 5) — run it against a real check
+  with no dedicated recipe on 2+ different fixtures, and watch the first
+  promotion to a named recipe actually happen.
+- **Run `harness-cookme`'s loop end to end** (Phase 6) — it can already write
+  real proposals and dispatch `adopt` under authorization; nobody has run
+  that against a real pre-code project yet.
 - **Sustained operation** (Phase 7) — version migration, clean uninstall,
   anti-entropy fed by `doctor`, permissions, token budget.
 

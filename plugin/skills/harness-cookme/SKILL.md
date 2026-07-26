@@ -1,6 +1,6 @@
 ---
 name: harness-cookme
-description: Seeds a docs knowledge base (architecture, design, quality, plans, principles), a top-level agent-instructions file, and an implementation plan for a brand-new or near-empty project, from two seed questions — the stack and a short description of what the project is — followed by a small, bounded set of adaptive follow-ups that close whatever gap the description left open. Proposes a default architecture template (TDD, automated tests, CI/CD, DDD Lite + Bounded Context, event-only module communication, rich entities, mandatory migrations, and more) gated per-project instead of reasoning from scratch. Use when the user wants to set up a harness before real code exists, or when the scan finds there isn't enough code yet to infer anything. Writes into harness-engineering/ by default (a proposal); the one exception in this plugin — because a pre-code project has no existing content to protect — is that it may write the real docs/ and top-level file directly, but only with the user's explicit authorization, asked fresh every run.
+description: Seeds a docs knowledge base (architecture, design, quality, plans, principles), a top-level agent-instructions file, a real proposal per mechanical/enforceable principle, and an implementation plan for a brand-new or near-empty project, from two seed questions — the stack and a short description of what the project is — followed by a small, bounded set of adaptive follow-ups that close whatever gap the description left open. Proposes a default architecture template (TDD, automated tests, CI/CD, DDD Lite + Bounded Context, event-only module communication, rich entities, mandatory migrations, and more) gated per-project instead of reasoning from scratch. Use when the user wants to set up a harness before real code exists, or when the scan finds there isn't enough code yet to infer anything. Writes into harness-engineering/ by default (a proposal); two exceptions in this plugin, both because a pre-code project has no existing content to protect, both requiring the user's explicit authorization asked fresh every run: it may write the real docs/ and top-level file directly, and — separately — it may dispatch harness-adopt to build a named subset of the proposals it wrote, for real.
 ---
 
 # Harness Cookme
@@ -10,15 +10,19 @@ a project that doesn't have enough code yet to scan — the pre-code
 counterpart to the `harness-doctor` + `harness-advise` path.
 
 Two things follow from "pre-code": there is nothing here yet to protect, so —
-unlike every other skill in this plugin — you may write the real `docs/` tree
-and the real top-level file directly instead of a proposal. But that is never
-the default: it happens **only** with the user's explicit authorization,
-asked plainly every run (Section 4). Absent a clear yes, everything you write
-stays a proposal under `harness-engineering/` the user adopts by hand, same
-as the rest of the plugin.
+unlike every other skill in this plugin — you may (1) write the real `docs/`
+tree and the real top-level file directly instead of a proposal, and (2)
+dispatch `harness-adopt` to build a named subset of what Section 6 proposed,
+for real, instead of leaving every item for the user to accept by hand later.
+Neither is ever the default: each happens **only** with its own explicit
+authorization, asked plainly every run (Sections 4 and 7 respectively) — a
+yes to one is never read as a yes to the other. Absent a clear yes to either,
+everything you write stays a proposal under `harness-engineering/` the user
+adopts by hand, same as the rest of the plugin.
 
-Only `harness-herald` runs as a subagent (to produce the top-level file); the
-interview and the writing run in the main conversation.
+Only `harness-herald` and, when authorized, `harness-adopt` run as
+dispatches to another skill; the interview and the writing run in the main
+conversation.
 
 ## 1. Check this is really a pre-code project
 
@@ -141,10 +145,10 @@ enthusiastic "looks good" to the Section 3 review. Wait for an explicit
 answer.
 
 - **Yes** → real-write path: Section 5 writes into the project's actual
-  `docs/`; Section 7 dispatches `harness-herald` with `write_mode: real`.
+  `docs/`; Section 8 dispatches `harness-herald` with `write_mode: real`.
 - **No, unclear, or not asked** → proposal path (the default, unchanged from
   before): Section 5 writes into `harness-engineering/proposed-docs/`;
-  Section 7 dispatches `harness-herald` with `write_mode: proposed`.
+  Section 8 dispatches `harness-herald` with `write_mode: proposed`.
 - **Section 1's read was anything but the clean case** — skip this question
   entirely and go straight to the proposal path. A later yes cannot undo an
   ambiguous read this skill already had once.
@@ -200,33 +204,86 @@ real or proposed. Once real code exists, running the existing-project path
 (`harness-doctor` + `harness-advise`) produces evidence-based proposed docs
 to compare against this intent.
 
-## 6. Write the implementation plan
+## 6. Write the implementation plan — and a real proposal per item
 
 Revisit what Section 5 routed into `golden-principles.md`. Those rules are
 mechanical/enforceable by definition — that's exactly why something needs to
 build or check them, and why they landed there instead of in
-`core-beliefs.md`. This skill does not build them — it does not invoke
-`harness-adopt` itself, by design — so write them as a plan instead, the same
-shape `harness-engineering` writes for an existing
-project's weak axes: `harness-engineering/action-plan.md`, one item per
-principle, each naming the `plugin/recipes/` entry that would build or
-enforce it (e.g. `quality-gate` for the CI/CD-and-automated-tests principle,
+`core-beliefs.md`. Write them as a plan, the same shape `harness-engineering`
+writes for an existing project's weak axes:
+`harness-engineering/action-plan.md`, one item per principle, each naming
+the `plugin/recipes/` entry that would build or enforce it (e.g.
+`quality-gate` for the CI/CD-and-automated-tests principle,
 `coverage-ratchet` for the minimum-coverage principle) and a verifiable done
-criterion. A principle that maps to a check with no dedicated recipe yet —
-`boundary-test` for events-only inter-module communication is the current
-example — still gets an item: name it, and say it resolves via the generic
-`bespoke-fix` path (`schemas/recipe.md`) rather than a pattern proven
-elsewhere. The real gap is a principle with **no check at all** behind it
-(there is, for instance, no check today for "getters/setters forbidden" or
-"mandatory migrations" — `bespoke-fix` has nothing to re-run as a done
-criterion without one). Only for that case, say so plainly — the same
-honesty rule `harness-advise` follows; never invent the fix inline.
+criterion. A principle whose recipe isn't written yet — `boundary-test` for
+events-only inter-module communication is the current example — still gets
+an item: name it, and say it resolves via the generic `bespoke-fix` path
+(`schemas/recipe.md`) rather than a pattern proven elsewhere. If a future
+template rule ever has no check behind it at all, say so plainly instead of
+inventing a fix inline — the same honesty rule `harness-advise` follows —
+but as of this template, every `golden-principles.md` rule maps to a real
+check (`plugin/checks/invariants.yaml` covers the two that used to be gaps:
+`getters-setters-forbidden-documented`, `mandatory-migrations-documented`).
 
-This file always lives under `harness-engineering/`, regardless of which path
-Section 4 took — it is the plugin's own advisory artifact, not part of the
-user's real project, the same way `doctor-report.md` is.
+**Also write a real proposal for each item**, in
+`harness-engineering/proposals/NNNN-<check-id>.md`, exactly the shape
+`schemas/proposal.md` describes — this is what lets `harness-adopt` build
+one later without a special case for where it came from
+(`schemas/proposal.md`, "`origin`"):
 
-## 7. Dispatch harness-herald for the top-level file
+- `origin: cookme`, `status: proposed`, `check`/`axis`/`severity`/`recipe`
+  from the check the principle maps to.
+- `evidence` cites the interview decision instead of a code location — e.g.
+  `"Section 3: persistence gate fired — stack names Prisma"` — concrete
+  enough to check against the conversation, the same way `file:line` is
+  concrete enough to check against code.
+- `generated_at_commit`: a real `git rev-parse HEAD` if Section 1 found a
+  git repository, otherwise the literal value `none`.
+- `touches`: declare your best-effort estimate of what building this would
+  create or modify, the same judgment call `harness-advise` already makes
+  for every proposal it writes. This is a real limitation worth naming, not
+  papering over: a principle resolving via `bespoke-fix` (most of them,
+  today) picks its exact technique at build time, so a `touches` declared
+  now can undershoot. `harness-adopt` fails closed on that — it stops and
+  reports rather than writing outside what was declared — so undershooting
+  costs a re-proposal, never an unbounded write.
+- Number `NNNN` monotonically against whatever already exists under
+  `harness-engineering/proposals/` (same rule `harness-advise` follows) —
+  read the directory first, don't assume it's empty.
+
+Each `action-plan.md` row also cites its proposal's `NNNN`, so a human
+reading the plan can jump straight to the file that would need `status:
+accepted` to build it.
+
+This file, and every proposal written alongside it, always live under
+`harness-engineering/`, regardless of which path Section 4 took — they are
+the plugin's own advisory artifacts, not part of the user's real project,
+the same way `doctor-report.md` is.
+
+## 7. Offer to build now
+
+With the proposals written, ask **once**, only if Section 1's read was the
+clean pre-code case (the same gate Section 4 already uses — a borderline
+read skips this question entirely, no exception): **do you want any of
+these built for real right now, via `harness-adopt`?** List the items by
+name. Never infer this from an earlier answer — a yes to Section 3's block
+review or Section 4's real-write question is not a yes here; ask it as its
+own question and wait for an explicit answer. Re-ask every run, same as
+Section 4 — an authorization from a previous run does not carry over.
+
+For each item the user names, and only those: flip that proposal's own
+`status:` to `accepted`, then **dispatch `harness-adopt`** for exactly that
+`NNNN` — the real skill, following its own Steps 1 through 6 in full, never
+hand-rolled or shortcut here. Report what it reports: `applied` with a
+commit sha, or stopped and why. Items the user didn't name stay `status:
+proposed` — a human can accept and adopt them later by hand, same as any
+other proposal.
+
+If Section 1's read was anything but the clean case, skip this section
+silently and note in the final report (Section 9) that build-now wasn't
+offered this run, the same reasoning as Section 4.
+
+## 8. Dispatch harness-herald for the top-level file
 
 Invoke the `harness-herald` subagent to identify which coding agent/harness
 is running and write the top-level agent-instructions file that points into
@@ -254,28 +311,44 @@ proposal path for the rest of this run, not just for the top-level file.
 Wait for its summary: whether it wrote the real file, a full proposed file,
 or a pointer-lines snippet, and at which path.
 
-## 8. Report to the user
+## 9. Report to the user
 
 Summarize what was written and where — the project's real files or
 `harness-engineering/proposed-docs/`, matching Section 4's decision — plus
 the top-level file `harness-herald` produced and the plan at
 `harness-engineering/action-plan.md`. Say plainly that all of it is based on
-stated intent, not on real code. If the proposal path was taken, remind the
-user that nothing in the project itself was changed — everything is a
-proposal to adopt by hand. Recommend running the existing-project path
-(`harness-doctor` + `harness-advise`) once there's enough code to verify and
-refine what's here.
+stated intent, not on real code.
+
+For the proposals Section 6 wrote: list each `NNNN`, and its outcome —
+`applied` (with the commit sha `harness-adopt` reported) if Section 7 built
+it for real, `proposed` (waiting on a human to accept it) otherwise, or
+"not offered this run" if Section 1's read skipped Section 7 entirely.
+
+If the proposal path was taken for the docs (Section 4), remind the user
+that nothing in the project's real `docs/`/top-level file was changed —
+those stay proposals to adopt by hand, independently of whatever Section 7
+built. Recommend running the existing-project path (`harness-doctor` +
+`harness-advise`) once there's enough code to verify and refine what's
+here.
 
 ## What this skill must never do
 
-- **Assume authorization.** Section 4's question is asked every run, plainly,
-  and answered explicitly — never inferred from an eager "looks good" to the
-  Section 3 block review.
-- **Take the real-write path when Section 1's read was anything but the
-  clean case.** A borderline read always falls back to the proposal path, no
+- **Assume authorization.** Section 4's real-write question and Section 7's
+  build-now question are each asked every run, plainly, and answered
+  explicitly — never inferred from an eager "looks good" to the Section 3
+  block review, and never from each other: a yes to one is not a yes to the
+  other.
+- **Take the real-write path, or offer Section 7 at all, when Section 1's
+  read was anything but the clean case.** A borderline read always falls
+  back to the proposal path for docs and skips build-now entirely, no
   exception.
-- **Build the confirmed `golden-principles.md` rules itself.** Quality gate,
-  boundary tests, coverage gate and the rest go into `action-plan.md` as a
-  plan, not as files this skill constructs directly — that is what
-  `harness-adopt` is for, once a human accepts one of those plan items as a
-  real proposal.
+- **Build the confirmed `golden-principles.md` rules itself, bypassing
+  `harness-adopt`.** Quality gate, boundary tests, coverage gate and the
+  rest go into `action-plan.md` as a plan and into `harness-engineering/
+  proposals/` as real proposals — but this skill only ever gets them built
+  by dispatching `harness-adopt` in full (Section 7), and only for the
+  items a human named. Never hand-construct what a recipe or `bespoke-fix`
+  would build, even for an item the user authorized.
+- **Flip a proposal to `accepted` that the user didn't name.** Section 7's
+  authorization is per item — naming three of five items accepts exactly
+  those three.

@@ -301,15 +301,13 @@ Depois de revisar ao vivo o que fazer com a lacuna que isso deixou, o
   `harness-engineering/`. O `harness-herald` reconfere por conta própria
   antes de escrever de verdade — nunca confia cegamente no que o `cookme`
   já checou.
-- **Um plano de implementação, não execução.** As regras confirmadas que
-  caem em `golden-principles.md` — mecânicas, verificáveis por definição —
-  viram itens em `harness-engineering/action-plan.md`, cada uma apontando a
-  receita de `plugin/recipes/` que a construiria (`quality-gate` para
-  CI/CD e testes automatizados, `boundary-test` para comunicação só por
-  evento, `coverage-ratchet` para cobertura mínima) e um critério de
-  pronto. Isso não faz o quality gate rodar; deixa o caminho escrito,
-  honesto quando nem existe receita ainda (ex.: "getters/setters
-  proibidos" e "migrações obrigatórias" hoje não têm nenhuma).
+- **Um plano de implementação — e, desde esta rodada, também execução sob
+  autorização.** As regras confirmadas que caem em `golden-principles.md`
+  — mecânicas, verificáveis por definição — viram itens em
+  `harness-engineering/action-plan.md`, cada uma apontando a receita de
+  `plugin/recipes/` que a construiria (`quality-gate` para CI/CD e testes
+  automatizados, `boundary-test` para comunicação só por evento,
+  `coverage-ratchet` para cobertura mínima) e um critério de pronto.
 
 **Correções vindas de rodar contra projetos reais.** Rodar o `cookme` de
 verdade (`harness-contribution`, issues #2 e #5, ambas fechadas) expôs quatro
@@ -324,10 +322,11 @@ lacunas, todas corrigidas:
 - `QUALITY.md` era escrito literalmente vazio em vez de nomear a lacuna — hoje
   leva a mesma linha honesta ("not graded yet") que `action-plan.md` já usava
   para receita faltando.
-- O `harness-herald`, despachado pela Seção 7, identificava o harness errado ao
-  checar a presença de `~/.claude/` na máquina em vez do próprio
-  autoconhecimento — descoberto justamente rodando o caminho de escrita real
-  do `cookme` sob um harness que não era Claude Code.
+- O `harness-herald`, despachado pela seção que hoje é a Seção 8 (renumerada
+  nesta rodada — ver abaixo), identificava o harness errado ao checar a
+  presença de `~/.claude/` na máquina em vez do próprio autoconhecimento —
+  descoberto justamente rodando o caminho de escrita real do `cookme` sob um
+  harness que não era Claude Code.
 
 **Levantamento de requisitos mais completo — extensão pedida depois do desenho
 original.** A Seção 2 ganhou uma segunda etapa: depois da pergunta aberta "o
@@ -345,28 +344,53 @@ correções acima, o desenho da interview (que lacunas perguntar, quando parar)
 ainda pode mudar com mais uso real. Fica registrado aqui, no plano, até parar
 de mudar.
 
-**O que ainda falta para fechar de verdade:** o `action-plan.md` do `cookme`
-aponta para receitas (`quality-gate`, `boundary-test`, `coverage-ratchet`).
-`quality-gate` agora está escrita (Fase 5, mas ainda **Hypothesis** — sem
-fixture real que precisasse dela); `boundary-test` e `coverage-ratchet`
-continuam `pending` em `recipes/README.md`. Para "getters/setters proibidos"
-e "migrações obrigatórias" não existe nem receita `pending`, não tem pra onde
-apontar. O motor para executar qualquer uma delas (Fase 4, `harness-adopt`)
-agora existe e está em validação real — mas nada disso passou pelo `cookme`
-ainda, que continua apenas apontando o caminho, não construindo. "Quality
-gate rodando" continua não acontecendo de fato **a partir do `cookme`**; o
-que mudou é que o caminho honesto até lá agora tem um motor real do outro
-lado, não só um nome.
+**Ligação com `harness-adopt`, feita nesta rodada.** A lacuna deliberada —
+`cookme` nunca invocava `harness-adopt`, só apontava o caminho — foi
+fechada, com a mesma disciplina de autorização explícita que já regia a
+escrita real de docs (Seção 4): `cookme` agora escreve, pra cada item de
+`golden-principles.md`, além da linha em `action-plan.md`, uma proposta real
+em `harness-engineering/proposals/` (`schemas/proposal.md`, campo `origin:
+cookme` novo — `evidence` cita a decisão da entrevista em vez de
+`file:line`, e `generated_at_commit` aceita `none` quando ainda não existe
+git). Uma nova Seção 7 pergunta, uma vez por execução e só quando a Seção 1
+deu leitura limpa, se algum item deve ser construído agora de verdade — só
+os itens nomeados viram `status: accepted` e disparam `harness-adopt` de
+verdade, seguindo os Passos 1–6 dele sem atalho. Zero mudança em
+`harness-adopt` — o desenho inteiro depende de reaproveitar o mecanismo que
+`advise` já usa, mesmo princípio que guiou o `bespoke-fix` na rodada
+anterior.
+
+Junto disso, os dois princípios que não tinham **nenhum check** —
+"getters/setters proibidos" e "migrações obrigatórias" — ganharam checks
+(`getters-setters-forbidden-documented`, `mandatory-migrations-documented`,
+`plugin/checks/invariants.yaml`). Diferente de `commit-convention-documented`
+(nasceu de um gap achado rodando contra o fixture real `docauto`), estes
+dois nasceram de completar o mapeamento do `default-architecture-template.md`
+por leitura, não de uma fixture real — vale essa ressalva.
+
+**O que ainda falta para fechar de verdade:** nada disso rodou de ponta a
+ponta contra um projeto pré-código real ainda — é desenho e mecanismo,
+igual o `bespoke-fix` também é até ter fixture. `action-plan.md` aponta para
+`quality-gate` (Fase 5, **Hypothesis**, sem fixture), e o resto
+(`boundary-test`, `coverage-ratchet`, e agora `getters-setters-forbidden`,
+`mandatory-migrations`) resolve por `bespoke-fix` até promoção
+(`plugin/recipes/README.md`) — nenhum tem receita dedicada hoje. Uma
+proposta do `cookme` que resolve por `bespoke-fix` declara `touches` antes
+da pesquisa do `bespoke-fix` acontecer (que só roda na hora do `adopt`) —
+se a técnica escolhida precisar tocar algo fora do declarado, `adopt` para
+e reporta em vez de escrever — comportamento correto, mas uma fricção
+conhecida, não resolvida nesta rodada.
 
 **Critério de saída original:** pasta vazia → projeto com estrutura, quality
 gate rodando e primeiro ADR escrito, em menos de 10 perguntas. **Critério de
 saída atual:** pasta vazia → 2 perguntas-semente abertas + acompanhamento
-adaptativo fechando lacunas (sem número fixo) + 1 pergunta de autorização →
-docs (reais ou propostos, conforme a resposta) + top-level + `action-plan.md`
-com receita e critério de pronto para cada item de ferramental — "rodando de
-verdade" já tem motor (`harness-adopt`, Fase 4); o que falta agora é o
-`cookme` aprender a invocá-lo (não faz isso hoje, por desenho) e as receitas
-que o `action-plan.md` aponta terem fixture completo, não só a de
+adaptativo fechando lacunas (sem número fixo) + 1 pergunta de autorização
+pra docs + 1 pergunta de autorização pra construir agora → docs (reais ou
+propostos) + top-level + `action-plan.md` com proposta real e critério de
+pronto para cada item de ferramental, construído de verdade para os itens
+autorizados. O motor (`harness-adopt`) e a ligação existem; o que falta é
+rodar isso de ponta a ponta contra pelo menos um projeto pré-código real, e
+as receitas que `action-plan.md` aponta terem fixture completo, não só a de
 `git-hook-tier`/`commit-convention`.
 
 ---

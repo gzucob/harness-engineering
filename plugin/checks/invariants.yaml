@@ -79,3 +79,72 @@
     changed lines must be covered — and ratchet the total so it may not fall.
     Both are passable today at any starting point.
   recipe: coverage-ratchet
+
+- id: getters-setters-forbidden-documented
+  axis: invariants
+  title: The no-getters/setters rule is written down where an agent reads it
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
+    pattern: "(?i)^#{1,6}\\s+.*\\b(no getters?.{0,3}setters?|getters?.{0,3}setters? (are )?forbidden|rich entit(y|ies)|anti-anemic)\\b"
+    pass_if: "> 0"
+  why: >
+    An anemic domain model — public getters and setters standing in for
+    behaviour — is the default shape an agent reaches for in any class-based
+    language unless told otherwise; nothing about the syntax itself signals
+    it was avoidable. The rule only exists to the agent once it is named
+    where the index routes, the same gap `traps-documented` and
+    `commit-convention-documented` already close for their own properties.
+    This detector only reads docs — it cannot tell whether this project's
+    dominant paradigm is class-based at all. On a genuinely non-OOP/
+    data-oriented project (Go, Rust, Elixir, a functional style), a fail here
+    is a false alarm, not a real gap: reject the resulting proposal and say
+    so, rather than reading this message as a claim about your stack.
+  severity: LOW
+  message: >
+    No documented "no getters/setters" or "rich entities" rule found in
+    {{sot}}, {{rules}}, {{other_agent_files}} or the ADR log.
+    Fix, if this project's domain/business logic is class-based: write the
+    rule down with a worked example — a domain method with a business name
+    (e.g. `renameTo(newName)`) instead of a setter.
+    `plugin/references/04-invariants.md` has one. If this project's paradigm
+    is non-OOP/data-oriented, this check does not apply — reject instead.
+  recipe: getters-setters-forbidden
+
+- id: mandatory-migrations-documented
+  axis: invariants
+  title: The mandatory-migrations rule is written down where an agent reads it
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
+    pattern: "(?i)^#{1,6}\\s+.*\\bmigrations?\\b"
+    pass_if: "> 0"
+  why: >
+    A schema hand-edited once, "just this once", is indistinguishable from a
+    schema changed through a migration until the next environment fails to
+    reproduce it. An agent has no way to know this project draws that line
+    unless the rule is written where it reads — the same gap every other
+    `-documented` check in this axis closes. This detector only reads docs —
+    it cannot tell whether this project owns a persistent, schema'd
+    datastore at all. On a CLI tool, a stateless service, or anything else
+    with nothing to migrate, a fail here is a false alarm, not a real gap:
+    reject the resulting proposal and say so, rather than reading this
+    message as a claim about your project.
+  severity: LOW
+  message: >
+    No documented migrations rule found in {{sot}}, {{rules}},
+    {{other_agent_files}} or the ADR log.
+    Fix, if this project owns a persistent schema'd datastore: write down
+    that every schema change goes through a migration, never a hand-edited
+    table — name the tool this project already uses (Prisma, Alembic,
+    ActiveRecord, Flyway...) if one is configured. If this project has no
+    persisted schema at all, this check does not apply — reject instead.
+  recipe: mandatory-migrations

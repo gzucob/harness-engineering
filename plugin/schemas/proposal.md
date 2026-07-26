@@ -16,6 +16,7 @@ axis: invariants
 package: frontend             # only for scope:package checks; omit when repo-scoped
 severity: HIGH
 status: proposed
+origin: advise                # advise (default, omit if unsure) | cookme
 generated_at_commit: a3f9c21
 plugin_version: 0.1.0
 recipe: boundary-test
@@ -60,6 +61,35 @@ write anything outside this list. That turns "trust me" into a mechanical limit.
 (`schemas/check.md`). It names the unit the finding belongs to, and `evidence` and
 `touches` are rooted there. The same check failing on two packages is two
 proposals with two `NNNN`, each naming its own unit — never one merged file.
+
+## `origin` — where a proposal came from
+
+Optional; absent means `advise` (every proposal written before this field
+existed is one). Two proposals may look identical apart from this field, and
+that's fine — it changes what `evidence` and `generated_at_commit` are allowed
+to look like, nothing about how `harness-adopt` executes them:
+
+- **`advise`** — the default path: a real check failed against real code.
+  `evidence` is `file:line` (see above), `generated_at_commit` is a real
+  `git rev-parse HEAD`.
+- **`cookme`** — `harness-cookme` writes a proposal for a confirmed
+  `golden-principles.md` rule on a pre-code project, where neither of those
+  is available yet:
+  - `evidence` cites the interview decision instead of a code location —
+    e.g. `"Section 3: persistence gate fired — stack names Prisma"`. Still
+    concrete and checkable against the conversation in ten seconds, just not
+    against a line of code that doesn't exist yet.
+  - `generated_at_commit` may be the literal value `none` when no git
+    repository exists yet at write time (`harness-cookme`, Section 1, treats
+    this as a normal reading, not an edge case). A later run's re-check
+    against the commit — the mechanism that retires a proposal to `obsolete`
+    on its own — does not apply to a proposal with `generated_at_commit: none`
+    until a real commit exists to check against.
+
+`harness-adopt` does not read `origin` — an accepted proposal executes the
+same way regardless of where it came from. The field is for a human (or
+`harness-contribution`) skimming `proposals/` to know at a glance which kind
+of evidence backs a given entry.
 
 ## States
 
