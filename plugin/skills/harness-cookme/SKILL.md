@@ -1,6 +1,6 @@
 ---
 name: harness-cookme
-description: Seeds a docs knowledge base (architecture, design, quality, plans, principles), a top-level agent-instructions file, and an implementation plan for a brand-new or near-empty project, from just two things the user provides — the stack and a short description of what the project is. Proposes a default architecture template (TDD, automated tests, CI/CD, DDD Lite + Bounded Context, event-only module communication, rich entities, mandatory migrations, and more) gated per-project instead of reasoning from scratch. Use when the user wants to set up a harness before real code exists, or when the scan finds there isn't enough code yet to infer anything. Writes into harness-engineering/ by default (a proposal); the one exception in this plugin — because a pre-code project has no existing content to protect — is that it may write the real docs/ and top-level file directly, but only with the user's explicit authorization, asked fresh every run.
+description: Seeds a docs knowledge base (architecture, design, quality, plans, principles), a top-level agent-instructions file, and an implementation plan for a brand-new or near-empty project, from two seed questions — the stack and a short description of what the project is — followed by a small, bounded set of adaptive follow-ups that close whatever gap the description left open. Proposes a default architecture template (TDD, automated tests, CI/CD, DDD Lite + Bounded Context, event-only module communication, rich entities, mandatory migrations, and more) gated per-project instead of reasoning from scratch. Use when the user wants to set up a harness before real code exists, or when the scan finds there isn't enough code yet to infer anything. Writes into harness-engineering/ by default (a proposal); the one exception in this plugin — because a pre-code project has no existing content to protect — is that it may write the real docs/ and top-level file directly, but only with the user's explicit authorization, asked fresh every run.
 ---
 
 # Harness Cookme
@@ -46,16 +46,16 @@ forward — it's what `harness-engineering`'s own Phase 4 boundary confirmation,
 which runs after this skill returns, needs to know before it tries a git
 command.
 
-## 2. Ask exactly two questions
+## 2. Ask the two seed questions, then close whatever gap is left
 
-Ask these one at a time, waiting for each answer — but these are the only
-two things you ask the user directly about the project itself (Section 4 asks
-a third, separate question about where to write). Ask both **open-ended** —
-free text, never as multiple-choice options. A project's stack or description
-rarely fits 4-5 predefined answers, and a generic pick reads as an answer
-already given rather than a prompt to correct — nobody volunteers a fix to a
-choice that was already made for them, so a bad guess here silently
-propagates into Section 3's proposal instead of getting caught immediately.
+Ask these one at a time, waiting for each answer — these two are the only
+fixed questions about the project itself (Section 4 asks a third, separate
+question about where to write). Ask both **open-ended** — free text, never
+as multiple-choice options. A project's stack or description rarely fits 4-5
+predefined answers, and a generic pick reads as an answer already given
+rather than a prompt to correct — nobody volunteers a fix to a choice that
+was already made for them, so a bad guess here silently propagates into
+Section 3's proposal instead of getting caught immediately.
 
 1. **Stack** — language/framework/runtime. Skip asking if a manifest
    already answers it unambiguously.
@@ -63,12 +63,42 @@ propagates into Section 3's proposal instead of getting caught immediately.
    and who it's for. This is the one thing you genuinely can't look up
    anywhere, so don't try to guess it.
 
+**Then iterate on the answer to question 2** — a fixed number of follow-ups
+is not the goal; closing what it actually left open is. Check it against
+what Section 3 needs to decide without guessing or flagging something
+"ambiguous" (`references/default-architecture-template.md`'s gates, and the
+domain list Section 3 drafts from all of this):
+
+- **Who uses it / who it's for**, if question 2's answer didn't already say.
+- **The main capabilities or user-facing flows**, if the answer was too
+  high-level to name candidate domains from (this is what the
+  domain-complexity gate counts).
+- **Known external integrations or dependencies** (a payment processor, an
+  auth provider, a third-party API) — these often surface as their own
+  domain, or bear on the persistence gate.
+- **Any hard constraint** (a deadline, a compliance requirement, an expected
+  scale) — these change which parts of the template are worth proposing
+  as-is versus reworded.
+
+Ask only the gaps question 2 didn't already close — never re-ask something
+already answered — one at a time, same open format as the two seed
+questions. **Stop the moment you can name candidate domains and apply every
+gate in Section 3 without flagging it as a guess** — never one question
+past that. If the user answers "I don't know" or "not relevant" to a
+follow-up, accept it and move on rather than pressing — Section 3 already
+has a pattern for surfacing a genuine ambiguity instead of silently
+guessing, and a follow-up is not owed a decisive answer. This stays lighter
+than the existing-project path's interview: a small, bounded set of
+targeted follow-ups closing concrete gaps, never an open-ended requirements
+questionnaire.
+
 Everything past this point is your job to propose, not the user's job to
 answer question-by-question.
 
 ## 3. Propose a full block, then confirm once
 
-From the stack and the description, propose in one shot:
+From the stack and everything gathered in Section 2 — the initial
+description plus every follow-up answer — propose in one shot:
 
 - **Candidate domains/modules** — the main business areas or components
   this project will likely have. Tag each one as a **business domain** (a

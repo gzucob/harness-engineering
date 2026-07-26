@@ -61,7 +61,8 @@ turns out to be nothing to infer, and you fall through to the pre-code path then
 
 ## Phase 2a — Pre-code: bootstrap
 
-Invoke `Skill(harness-cookme)`. It asks its two questions, proposes an architecture
+Invoke `Skill(harness-cookme)`. It asks its two seed questions plus whatever
+follow-ups the description leaves open, proposes an architecture
 block, and — with the user's explicit authorization, since a pre-code project has
 nothing yet to protect — may write the real `docs/` and top-level file directly
 instead of a proposal; absent that authorization, both go under
