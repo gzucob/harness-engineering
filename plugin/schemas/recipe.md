@@ -70,9 +70,39 @@ A recipe that hits a missing requirement **stops and asks**; it does not guess.
 Guessing here is how a recipe writes a Node hook into a repository that has no
 Node.
 
+## The generic fallback
+
+Not every check gets a dedicated recipe up front — a fixed list can never cover
+every real project's stack and situation, and guessing which ones are "universal
+enough" to write ahead of time is how a recipe registry fills up with unproven
+hypotheses (`docs/plans/001-plano-de-implementacao.md`, Fase 5).
+
+A check's `recipe:` field (`schemas/check.md`) always names a file, but that file
+does not have to exist yet. If `recipes/<name>.md` is missing, `harness-advise` and
+`harness-adopt` both fall back to `recipes/bespoke-fix.md` the same way — the one
+recipe every check can use by default. It carries no pre-validated technique: its
+`## Build` section researches how the check's concern is conventionally solved for
+*this* project's actual stack, instead of following a pattern proven elsewhere.
+Its `## Done criterion` is always the same shape regardless of which check invoked
+it: re-run that check's own `detect:` block; it must return `pass`.
+
+**Promotion.** A check graduates from `bespoke-fix` to its own dedicated,
+fixture-named recipe only once the *same concrete technique* has resolved it, for
+real, on **2 or more different real fixture projects** — never speculatively, and
+never from one occurrence. The new recipe file cites both fixtures
+(`docs/rules/RULES_FIXTURE_TESTING.md`). `harness-contribution`'s
+`recipe-ready-to-promote` category is the channel that surfaces this: a second
+real occurrence of the same fix is the signal to write the dedicated recipe, not a
+guess made in advance.
+
+`bespoke-fix` itself never graduates — being permanently generic is its job, not a
+gap in it.
+
 ## Recipes cannot be unit tested
 
 They are executed by a model against a real repository, so the only honest test is
-a **fixture repository** plus the done criterion. Every recipe should name at least
-one fixture it has been run against — a recipe never run against a real project is
-a hypothesis, and should say so.
+a **fixture repository** plus the done criterion. Every **dedicated** recipe
+should name at least one fixture it has been run against — a dedicated recipe
+never run against a real project is a hypothesis, and should say so. `bespoke-fix`
+is the one exception: it has no fixed technique to validate, so this rule does not
+apply to it the same way (see "The generic fallback" above).

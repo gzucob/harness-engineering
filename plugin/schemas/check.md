@@ -22,7 +22,9 @@ agent executes it and decides nothing.
     {{path}} is {{actual}} lines; an index routes, it does not teach.
     Fix: move durable rules into docs/rules/*.md and leave a Rules Index
     table pointing at them.
-  recipe: lean-index              # required — a check with no recipe is incomplete
+  recipe: lean-index              # required — always resolves to a file: this name
+                                   # if it exists in recipes/, else recipes/bespoke-fix.md
+                                   # (the generic fallback, schemas/recipe.md)
 ```
 
 ## Detector types

@@ -47,12 +47,24 @@ building on a decision nobody made.
 
 ## Step 2 — Load the recipe
 
-Read the proposal's `recipe:` field, then `plugin/recipes/<recipe>.md`
-(shape: `schemas/recipe.md`). **If it doesn't exist, stop and report** — the
-same honesty rule `harness-advise` already follows for a missing recipe;
-never improvise the fix inline. This is also where `package:` (if present)
-gets bound: every path the recipe's Inventory/Build sections name resolves
-relative to that package's path, not the repo root.
+Read the proposal's `recipe:` field. Try `plugin/recipes/<recipe>.md` first
+(shape: `schemas/recipe.md`); **if that file doesn't exist, fall back to
+`plugin/recipes/bespoke-fix.md`** — the generic recipe every check without a
+dedicated one uses (`schemas/recipe.md`, "The generic fallback"). Report
+which of the two was actually used. This is also where `package:` (if
+present) gets bound: every path the recipe's Inventory/Build sections name
+resolves relative to that package's path, not the repo root.
+
+If `bespoke-fix.md` itself is missing, that's not the normal case above —
+it ships with the plugin. Stop and report it as a plugin defect
+(`harness-contribution`) rather than improvising a fix inline.
+
+**After a successful `bespoke-fix` build:** note, in the Step 6 report,
+whether this same concrete fix has already been built this way on another
+real project before. A second real occurrence of the same technique is
+exactly the signal `harness-contribution`'s `recipe-ready-to-promote`
+category exists for — it's the request to write this check a dedicated
+recipe instead of routing through the generic path forever.
 
 ## Step 3 — Inventory first, pick a runtime, build
 
@@ -98,8 +110,9 @@ own: reverting it undoes exactly one proposal, never a mix.
 ## Step 6 — Report
 
 For each proposal processed: outcome (`applied`, or stopped and why —
-missing recipe, under-declared `touches`, failed Done criterion, wrong
-starting status), the commit sha when one was made, and the Done-criterion
+`bespoke-fix.md` itself missing, under-declared `touches`, failed Done
+criterion, wrong starting status), which recipe path was used (named or
+`bespoke-fix`), the commit sha when one was made, and the Done-criterion
 command's real output. Then confirm the boundary held for real:
 
 ```bash
@@ -121,7 +134,9 @@ other write outside what a mode allows.
 - **Touch anything outside `touches`** (plus the one proposal file being
   marked `applied`). Under-declared scope is the proposal's bug to fix on
   its next round, not something `adopt` papers over by writing more.
-- **Invent a recipe that doesn't exist.** Stop and say so.
+- **Skip straight to improvising** without first trying the named recipe,
+  then `bespoke-fix`, in that order. If both are somehow missing, stop and
+  say so — that's a plugin defect, not something to paper over.
 - **Install a runtime or dependency.** Detect what the project already
   guarantees; if nothing fits, ask.
 - **Bundle more than one proposal into a commit**, even when several are

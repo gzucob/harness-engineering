@@ -4,8 +4,12 @@
 > pelo critério de saída (rodar 3× num repo real). Fase 4 (ADOPT) tem a skill
 > escrita e validada uma vez contra um fixture externo real (`docauto`) —
 > falta pelo menos mais um fixture de stack diferente pra fechar de verdade.
-> Fase 5 (acervo de receitas) tem 5 das 19 receitas escritas, 2 validadas de
-> verdade nesse mesmo fixture. A Fase 6 já tem uma resposta parcial —
+> Fase 5 (acervo de receitas) mudou de forma nesta rodada: em vez de uma lista
+> fixa de 19 receitas a escrever, todo check sem receita dedicada cai num
+> fallback genérico (`bespoke-fix`), e uma receita nomeada só nasce depois de
+> 2+ fixtures reais provarem a mesma técnica — decisão 11. Hoje: 5 receitas
+> dedicadas escritas (predatam essa regra, mantidas), 2 validadas de verdade
+> contra `docauto`. A Fase 6 já tem uma resposta parcial —
 > `harness-cookme` — construída fora de ordem quando os pontos de entrada foram
 > redesenhados e fundidos numa porta única; ver nota na própria fase.
 > Decisões de arquitetura fechadas depois deste plano não são repetidas
@@ -27,6 +31,7 @@
 | 8 | Hook = **um script** + **N registros finos**. Levar para outro agente é adicionar registro, nunca reescrever |
 | 9 | Hook em dois níveis: **garantia no git**, feedback rápido no harness |
 | 10 | `harness-engineering/` = do plugin (some na desinstalação). `docs/` e `scripts/` = do projeto (ficam) |
+| 11 | **Receita nomeada nasce por evidência, não por lista a priori.** Todo check sem receita dedicada cai no fallback genérico `bespoke-fix`; promoção só depois de 2+ fixtures reais confirmarem a mesma técnica |
 
 ---
 
@@ -211,44 +216,68 @@ declarou, o critério de pronto passa, e o commit é revertível sozinho.
 
 ---
 
-## Fase 5 — O acervo de receitas 🟡 5/19 receitas, 1 fixture real em uso
+## Fase 5 — O acervo de receitas 🟡 fallback genérico + 5 receitas dedicadas, promoção por evidência
 
-**Status real:** `plugin/recipes/README.md` agora rastreia **19** receitas (a
-lista original de 18 mais `commit-convention`, ver a lacuna fechada abaixo) —
-5 escritas: `lean-index` (**sem fixture ainda**), `quality-gate`,
-`git-hook-tier`, `precommit-guard` e `commit-convention`. `git-hook-tier` e
-`commit-convention` foram validadas de verdade contra `docauto` (monorepo
-poliglota real e externo) nesta rodada — critério de pronto conferido de
-verdade, um commit cada, boundary provado por `git show --stat`; `quality-gate`
-e `precommit-guard` ficam **Hypothesis** porque os dois checks que respondem já
-passavam nesse mesmo fixture — não havia nada lá pra adotar, então nada foi
-provado ainda para essas duas. As outras 14 continuam `pending`. O próprio
-README já registra o risco desta seção ("escrever receitas antes das
-fixtures").
+**Pivô desta rodada:** ao planejar o próximo passo desta fase — que seria
+escrever `boundary-test`, item 3 do Objetivo abaixo — ficou claro que uma
+lista fixa de receitas nomeadas nunca cobre todo projeto real (decisão 11).
+A partir de agora, todo check sem receita dedicada resolve pelo fallback
+genérico `bespoke-fix` (`plugin/recipes/bespoke-fix.md`, mecanismo descrito
+em `schemas/recipe.md`, "The generic fallback"), que pesquisa a técnica certa
+pra aquele projeto específico em vez de seguir um padrão provado noutro
+lugar. Uma receita nomeada só nasce depois que esse caminho resolveu o mesmo
+check, com a mesma técnica concreta, em **2+ fixtures reais e diferentes** —
+`harness-contribution` (categoria `recipe-ready-to-promote`) é o canal que
+reporta essa segunda ocorrência. Isso muda a leitura da lista de 19 nomes:
+deixam de ser "a escrever nesta ordem" e passam a ser nomes aspiracionais —
+ver `plugin/recipes/README.md`.
 
-**Lacuna fechada nesta rodada:** o item 5 do Objetivo abaixo ("convenção de
-commit") não tinha check nem receita em lugar nenhum do registro de 22 checks
-que a Fase 2 fechou — uma inconsistência real entre a narrativa desta fase e
-o que a Fase 2 de fato construiu. Corrigido: `commit-convention-documented`
-(check novo, axis `workflow`, `plugin/checks/workflow.yaml`) + a receita
-`commit-convention`, informados pelo `git log` real do `docauto` (Conventional
-Commits já em uso na prática, não documentado em lugar nenhum ali).
+**Status real (de antes deste pivô, mantido):** `plugin/recipes/README.md`
+rastreava 19 receitas (a lista original de 18 mais `commit-convention`, ver a
+lacuna fechada numa rodada anterior) — 5 escritas: `lean-index` (**sem
+fixture ainda**), `quality-gate`, `git-hook-tier`, `precommit-guard` e
+`commit-convention`. `git-hook-tier` e `commit-convention` foram validadas de
+verdade contra `docauto` (monorepo poliglota real e externo) — critério de
+pronto conferido de verdade, um commit cada, boundary provado por `git show
+--stat`; `quality-gate` e `precommit-guard` ficam **Hypothesis** porque os
+dois checks que respondem já passavam nesse mesmo fixture — não havia nada lá
+pra adotar, então nada foi provado ainda para essas duas. Essas 5 continuam
+como estão — predatam a regra de promoção da decisão 11 e não foram
+desfeitas por causa dela.
 
-**Objetivo:** o conteúdo real do plugin. Nesta ordem:
+**Lacuna fechada numa rodada anterior:** o item 5 do Objetivo abaixo
+("convenção de commit") não tinha check nem receita em lugar nenhum do
+registro de 22 checks que a Fase 2 fechou — uma inconsistência real entre a
+narrativa desta fase e o que a Fase 2 de fato construiu. Corrigido:
+`commit-convention-documented` (check novo, axis `workflow`,
+`plugin/checks/workflow.yaml`) + a receita `commit-convention`, informados
+pelo `git log` real do `docauto` (Conventional Commits já em uso na prática,
+não documentado em lugar nenhum ali).
 
-1. Quality gate único
-2. Pre-commit (nível git + registro por harness)
-3. Fitness function — tabela por stack, Java primeiro
-4. `RULES_*.md` com `applies_to`
-5. Convenção de commit — **detectar antes de impor**
-6. ADR + gatilho de decisão importante
+**Objetivo:** o conteúdo real do plugin continua a mesma prioridade
+conceitual, mas os 6 itens não são mais uma ordem de escrita — cada um só
+vira receita nomeada depois de promovido:
 
-**Critério de saída — e reserve tempo para isto:** 2 ou 3 **repos de fixture**
-(um Java, um Node, um legado bagunçado) onde cada receita roda e o critério de
-pronto é conferido. Receita não se testa como código se testa; sem fixture você
-escreve seis e não sabe se alguma presta. `docauto` já conta como o primeiro
-(um monorepo Python+Node real); falta pelo menos mais um stack bem diferente
-pra fechar de verdade.
+1. Quality gate único — já tem receita dedicada (`quality-gate`)
+2. Pre-commit (nível git + registro por harness) — já tem receita dedicada
+   (`precommit-guard`)
+3. Fitness function — tabela por stack, Java primeiro — **era o próximo item
+   a escrever antes deste pivô; hoje resolve por `bespoke-fix` até promoção**
+4. `RULES_*.md` com `applies_to` — resolve por `bespoke-fix` até promoção
+5. Convenção de commit — já tem receita dedicada (`commit-convention`)
+6. ADR + gatilho de decisão importante — resolve por `bespoke-fix` até
+   promoção
+
+**Critério de saída — ainda pendente, agora lido através da promoção:** o
+critério original ("2 ou 3 repos de fixture — um Java, um Node, um legado
+bagunçado — onde cada receita roda e o critério de pronto é conferido")
+continua de pé, mas a unidade de prova mudou: não é mais "rodar a receita X"
+e sim "rodar `bespoke-fix` contra o mesmo check, em 2+ desses fixtures, e
+ver se a mesma técnica concreta se repete o bastante pra virar receita
+nomeada". `docauto` já conta como o primeiro fixture real (monorepo
+Python+Node); falta pelo menos mais um stack bem diferente — e, além disso,
+falta rodar `bespoke-fix` de verdade contra pelo menos um check que ainda
+não tem receita dedicada nenhuma.
 
 ---
 

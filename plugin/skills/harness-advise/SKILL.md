@@ -91,10 +91,13 @@ Fill from the check, not from imagination:
   re-check and retire it.
 - `touches` — what a future `adopt` would create or modify, declared **now**. It
   becomes the contract that bounds `adopt`.
-- `recipe` — from the check. **If the recipe does not exist yet in `recipes/`,
-  say so plainly in the body**: "no recipe written yet — this proposal identifies
-  the problem but does not teach the fix." Do not invent the fix inline; that is
-  how a recipe gets written badly, once, invisibly.
+- `recipe` — from the check. Check whether `plugin/recipes/<recipe>.md` actually
+  exists. If it does, cite it as the fix. **If it doesn't yet, say so plainly in
+  the body**: "no dedicated recipe yet — `harness-adopt` builds this via the
+  generic `bespoke-fix` path (`schemas/recipe.md`), researching the right
+  technique for this project instead of following a pattern already proven
+  elsewhere." Either way `recipe:` in the proposal keeps the check's named
+  value — `harness-adopt` is the one that resolves the fallback, not `advise`.
 - `package` — set only when the failing check is `scope: package`
   (`schemas/check.md`). Name the unit it failed on, and root `evidence` and
   `touches` there. The same check failing on two packages is **two** proposals,
@@ -154,5 +157,7 @@ clean it up silently.
 - **Write a proposal without evidence.**
 - **Bundle several findings into one file.** One report holding thirty
   suggestions rots as a unit and nothing in it can be closed.
-- **Invent a recipe inline** when the referenced one is missing. Say it is
-  missing.
+- **Invent a fix inline in the proposal's own prose.** `bespoke-fix` is the
+  sanctioned path for a check with no dedicated recipe yet — `advise` still
+  never writes the fix itself; it only says plainly which of the two paths
+  applies.

@@ -211,12 +211,16 @@ shape `harness-engineering` writes for an existing
 project's weak axes: `harness-engineering/action-plan.md`, one item per
 principle, each naming the `plugin/recipes/` entry that would build or
 enforce it (e.g. `quality-gate` for the CI/CD-and-automated-tests principle,
-`boundary-test` for events-only inter-module communication,
 `coverage-ratchet` for the minimum-coverage principle) and a verifiable done
-criterion. If nothing in `plugin/recipes/` maps to a principle yet (there is,
-for instance, no recipe today for "getters/setters forbidden" or "mandatory
-migrations"), say so plainly — the same honesty rule `harness-advise`
-follows; never invent the fix inline.
+criterion. A principle that maps to a check with no dedicated recipe yet —
+`boundary-test` for events-only inter-module communication is the current
+example — still gets an item: name it, and say it resolves via the generic
+`bespoke-fix` path (`schemas/recipe.md`) rather than a pattern proven
+elsewhere. The real gap is a principle with **no check at all** behind it
+(there is, for instance, no check today for "getters/setters forbidden" or
+"mandatory migrations" — `bespoke-fix` has nothing to re-run as a done
+criterion without one). Only for that case, say so plainly — the same
+honesty rule `harness-advise` follows; never invent the fix inline.
 
 This file always lives under `harness-engineering/`, regardless of which path
 Section 4 took — it is the plugin's own advisory artifact, not part of the

@@ -60,7 +60,7 @@ Same repository, same commit. The outcome changes the issue:
 | `check-false-positive` | Flagged something that was correct |
 | `check-false-negative` | Missed something that was wrong |
 | `spec-underspecified` | A skill or schema is ambiguous for a valid layout, forcing an invented value or a coin-flip result |
-| `check-without-recipe` | Named the problem, taught no fix |
+| `recipe-ready-to-promote` | `bespoke-fix` resolved the same check, with the same concrete technique, on a second real project — time to write it a dedicated recipe (`schemas/recipe.md`, "The generic fallback") |
 | `recipe-garbage` | Done criterion passed, result is bad |
 | `recipe-vague` | Two runs produce very different things |
 | `recipe-did-not-inventory` | Created something that already existed instead of extending |
