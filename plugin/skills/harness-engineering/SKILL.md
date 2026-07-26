@@ -176,7 +176,17 @@ Relay, in the conversation: which path ran (cookme or doctor+advise) and why; wh
 got written under `harness-engineering/` (proposals, `proposed-docs/`, the proposed
 top-level file, `action-plan.md`); and, for the doctor+advise path, **that nothing
 in the project itself changed — everything is a proposal to adopt by hand.**
-Confirm the boundary held:
+Confirm the boundary held — but first check a git repository actually exists:
+
+```bash
+git rev-parse --is-inside-work-tree
+```
+
+**This is expected to fail on the cookme path**: a genuinely pre-code project
+commonly has no `git init` yet. If it fails, say so plainly instead of running
+a command that will only error, and fall back to relaying the exact file list
+already reported above as the boundary proof — suggest `git init` if the user
+wants `git status` to verify this on future runs. Otherwise:
 
 ```bash
 git status --short

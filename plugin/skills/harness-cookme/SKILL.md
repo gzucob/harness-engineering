@@ -38,13 +38,24 @@ outcomes, and Section 4 depends on which one you got:
   real-write question is off the table for this run regardless of what the
   user would answer.
 
-This read never carries over between runs — check again every time.
+This read never carries over between runs — check again every time. Also note,
+here, whether a git repository exists yet (`git rev-parse --is-inside-work-tree`).
+**No git repo is a normal reading for this skill, not an edge case** — a
+genuinely pre-code project commonly has no `git init` yet. Carry the answer
+forward — it's what `harness-engineering`'s own Phase 4 boundary confirmation,
+which runs after this skill returns, needs to know before it tries a git
+command.
 
 ## 2. Ask exactly two questions
 
 Ask these one at a time, waiting for each answer — but these are the only
 two things you ask the user directly about the project itself (Section 4 asks
-a third, separate question about where to write):
+a third, separate question about where to write). Ask both **open-ended** —
+free text, never as multiple-choice options. A project's stack or description
+rarely fits 4-5 predefined answers, and a generic pick reads as an answer
+already given rather than a prompt to correct — nobody volunteers a fix to a
+choice that was already made for them, so a bad guess here silently
+propagates into Section 3's proposal instead of getting caught immediately.
 
 1. **Stack** — language/framework/runtime. Skip asking if a manifest
    already answers it unambiguously.
@@ -131,8 +142,13 @@ is the same in both cases:
   beliefs.
 - `.../design/README.md` — index table (`Doc | Status | Last verified`)
   listing `core-beliefs.md` with status `intent, unverified`.
-- `.../quality/QUALITY.md` — leave empty. There's no code yet to grade;
-  don't invent grades.
+- `.../quality/QUALITY.md` — don't leave this file literally empty. Write one
+  line naming the gap explicitly, the same honesty pattern `action-plan.md`
+  already uses for a missing recipe: "Not graded yet — no code exists to grade
+  against. Run the existing-project path (`harness-doctor` + `harness-advise`)
+  once real code exists to get an evidence-based grade." An empty file reads
+  as "nothing to report"; this line reads as "not yet applicable", which is
+  the true state — don't invent a grade either way.
 - `.../plans/active/README.md`, `.../plans/completed/README.md`,
   `.../plans/tech-debt/README.md` — standing process text (not
   project-specific): active = plans currently being executed; completed =
@@ -188,9 +204,10 @@ writing the actual `CLAUDE.md`/`AGENTS.md` or a `proposed-` file under
 Pass it the five top-level areas (architecture, design/core beliefs,
 quality, active plans, golden principles), each with the path you wrote it
 to in Section 5 and a one-line status/summary — written (with a short gist
-of the confirmed content) or left empty (e.g. `QUALITY.md`, intentionally
-left blank — no code yet to grade). Pass all five, not just the ones you
-wrote, so `harness-herald` can produce a complete table of contents.
+of the confirmed content), or, for `QUALITY.md`, the not-yet-applicable line
+Section 5 had you write there instead of leaving it empty. Pass all five, not
+just the ones you wrote, so `harness-herald` can produce a complete table of
+contents.
 
 If `harness-herald` reports back that it couldn't safely proceed — an
 identity it didn't recognize, Cursor without a user-confirmed Project Rules
