@@ -67,6 +67,15 @@ to you. You already know which coding agent/harness you are from your own
 system prompt and instructions — the same way you know your own name. Use
 that self-knowledge directly.
 
+This rules out checking whether a directory like `~/.claude/`, `~/.codex/`,
+or any other agent's config directory exists on the machine, as a stand-in
+for identity. A machine that has ever run a different coding agent will have
+that directory regardless of what is running this exact session — that
+check produces a confident wrong answer, not an honest unknown, which is
+worse than not checking at all. If your own self-knowledge is genuinely
+unclear, that is exactly the ambiguous case step 2 below tells you to stop
+and report — never resolve it by looking at the filesystem instead.
+
 ## 2. Map your identity to its convention
 
 This decides what the **proposed** file is named. Treat it as a working
