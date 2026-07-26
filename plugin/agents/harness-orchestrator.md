@@ -117,6 +117,16 @@ previous one already did so nothing is recomputed:
    report. (Yes, this walks the tree a second time after the scanner — a cheap,
    safe cost that keeps the measurer self-contained.)
 
+   **If this is the first run for this repository's topology**
+   (`harness-engineering/harness.yaml` has no `packages` key yet), carrying out
+   `harness-doctor`'s own Step 1 means reaching its "show the file and confirm
+   before writing it" gate — a live "confirm or correct" answer from the user
+   that you cannot give yourself. Stop right here, before any scoring happens,
+   and go to step 3 with `outcome: needs_topology_confirmation`, including the
+   topology guess `harness-doctor`'s Step 1 built (the candidate package
+   `path`/`stack` pairs) so `harness-engineering` can put that exact question
+   to the user.
+
 2. **`Skill(harness-advise)`**, passing `args` whose first line reads exactly
    `PRECOMPUTED_DOCTOR_REPORT:`, followed by the doctor-report you just got,
    verbatim. Advise detects the marker, skips re-running the doctor and
@@ -147,8 +157,8 @@ hitting an ambiguity — go to step 3 with `outcome: success`.
 End with a short, structured summary for `harness-engineering` (not the end
 user). Always include:
 
-- `outcome`: one of `success`, `needs_cookme`, `needs_clarification`, or
-  `needs_live_dispatch`.
+- `outcome`: one of `success`, `needs_cookme`, `needs_topology_confirmation`,
+  `needs_clarification`, or `needs_live_dispatch`.
 - `harness-scanner`'s own report from step 1 (domains/stack found, which
   `proposed-docs/` were written/left-empty, whether signal was judged
   sufficient).
@@ -160,6 +170,9 @@ Then, depending on `outcome`:
   pointer-lines snippet because a real one already exists).
 - `needs_cookme`: nothing further needed — `harness-engineering` will invoke
   `harness-cookme` itself.
+- `needs_topology_confirmation`: the topology guess you had ready (candidate
+  package `path`/`stack` pairs), in the same "confirm or correct" shape
+  `harness-doctor`'s Step 1 would have put to the user itself.
 - `needs_clarification`: the five doc-area statuses you had ready for
   `harness-herald` (so `harness-engineering` can dispatch it directly once
   the ambiguity is resolved), and exactly what `harness-herald` said was

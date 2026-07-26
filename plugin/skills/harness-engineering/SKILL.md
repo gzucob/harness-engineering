@@ -82,6 +82,17 @@ writes the proposed docs, `harness-doctor` does its own read and scores, and
 - **`needs_cookme`** — the scanner found too little signal to infer anything; this
   is really a pre-code project. Invoke `Skill(harness-cookme)` yourself now (it
   asks its own questions), then go to Phase 4 — Phase 3 doesn't apply.
+- **`needs_topology_confirmation`** — this was the first run for this
+  repository's topology (`harness-engineering/harness.yaml` had no `packages` key
+  yet), and `harness-doctor`'s own Step 1 needs a live "confirm or correct" answer
+  before it can score — `harness-orchestrator` can't ask that itself. Put the
+  question to the user yourself, in the same "I found these units — confirm or
+  correct" shape `harness-doctor`'s Step 1 uses, with the topology guess from the
+  report. Write the confirmed `packages` list into `harness-engineering/harness.yaml`
+  yourself. Then resume: `Skill(harness-doctor)` (it now finds `packages` cached
+  and skips Step 1 straight to scoring), then `Skill(harness-advise)` with a
+  `PRECOMPUTED_DOCTOR_REPORT:` first line — the same resume shape
+  `needs_live_dispatch` below uses. Then go to Phase 3.
 - **`needs_clarification`** — `harness-herald` hit an ambiguity (unrecognised agent
   identity, or Cursor without a confirmed Project Rules format). Ask the user for
   exactly what the report says is missing, then dispatch `harness-herald` yourself
