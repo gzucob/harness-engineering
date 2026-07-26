@@ -11,16 +11,22 @@
     path:
       - "{{sot}}"
       - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
     pattern: "(?i)^#{1,6}\\s+.*safety nets?"
     pass_if: "> 0"
   why: >
     One harness runs hooks automatically; another runs nothing. An agent that
     never loaded a rule does not know it exists, and concludes nothing was
     required of it — declaring the obligation in the index, separately from
-    the mechanism, is what an agent with no hook still has to go on.
+    the mechanism, is what an agent with no hook still has to go on. It counts
+    wherever the index routes to it, including a non-Claude top-level file
+    like AGENTS.md that a Claude Code project's {{sot}}/{{rules}} resolution
+    would otherwise exclude on its own — not only there.
   severity: LOW
   message: >
-    No "Safety nets" section found in {{sot}} or {{rules}}.
+    No "Safety nets" section found in {{sot}}, {{rules}}, {{other_agent_files}}
+    or the ADR log.
     Fix: add a table — obligation, how your harness may enforce it, what you
     run yourself when it can't — so an agent without the hook still knows
     what it is responsible for.

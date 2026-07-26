@@ -7,21 +7,28 @@
   axis: legibility
   title: Core beliefs are written where the agent can read them
   detect:
-    type: glob_count
-    pattern: "{docs/design/core-beliefs.md,docs/design-docs/core-beliefs.md,docs/core-beliefs.md}"
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
+    pattern: "(?i)^#{1,6}\\s+.*core belief"
     pass_if: "> 0"
   why: >
     "What good code means here" — what counts as a smell, why this project
     prefers X over Y — usually lives in whoever has been here longest, not in
     the repository. An agent cannot read a person's head; if it is not in the
     clone, it does not exist to the agent, however well the team understands
-    it.
+    it. The belief counts wherever the index routes to it — a dedicated
+    core-beliefs.md, a section in a rule file, a non-Claude top-level file, or
+    its own ADR — not only under one hardcoded filename.
   severity: MEDIUM
   message: >
-    No core-beliefs document found. The team's own definition of good code is
-    not written down where an agent can load it, so the agent has nothing to
-    stop it from replicating a bad pattern simply because the pattern is
-    already in the repo.
+    No "core beliefs" heading found in {{sot}}, {{rules}}, {{other_agent_files}}
+    or the ADR log. The team's own definition of good code is not written down
+    where an agent can load it, so the agent has nothing to stop it from
+    replicating a bad pattern simply because the pattern is already in the repo.
     Fix: write docs/design/core-beliefs.md with beliefs the team already
     shares — do not invent new ones to fill it.
   recipe: core-beliefs

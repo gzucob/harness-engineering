@@ -7,17 +7,26 @@
   axis: entropy
   title: A few mechanical principles exist for anti-entropy to measure against
   detect:
-    type: glob_count
-    pattern: "{docs/principles/golden-principles.md,docs/design/golden-principles.md}"
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
+    pattern: "(?i)^#{1,6}\\s+.*golden principles?"
     pass_if: "> 0"
   why: >
     Anti-entropy has nothing to measure without a small, opinionated,
     mechanical rule set to check drift against. "Prefer a shared utility over
     a copied helper" is checkable; "write good code" is not — and a vague
-    principle produces a cleanup task with nothing precise to point at.
+    principle produces a cleanup task with nothing precise to point at. These
+    rules count wherever the index routes to them — a dedicated
+    golden-principles.md, a non-Claude top-level file, or their own ADR — not
+    only under one hardcoded filename.
   severity: LOW
   message: >
-    No golden-principles document found. Without a few named, mechanical
+    No "golden principles" heading found in {{sot}}, {{rules}},
+    {{other_agent_files}} or the ADR log. Without a few named, mechanical
     rules, there is nothing for a periodic cleanup task to measure drift
     against, so cleanup stays a manual chore someone has to remember to do.
     Fix: write docs/principles/golden-principles.md with the handful of rules

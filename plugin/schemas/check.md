@@ -145,5 +145,10 @@ never from a path hardcoded in the check:
   **excluding** whichever one was bound to `{{sot}}`. Empty when only one agent
   has ever touched the project — and empty resolves to a real `0`, not
   `unknown` (there is nothing that could have diverged).
+- `{{adr}}` — the glob of this project's ADR log, if it has one: `docs/adr/*.md`
+  (the plugin's own fixed ADR convention, `03-source-of-truth.md` — unlike
+  `{{sot}}`/`{{rules}}` this path does not vary by agent). Empty when the project
+  keeps no ADR log at all — and empty resolves to a real `0`, not `unknown`, the
+  same convention `{{other_agent_files}}` already uses.
 
 `{{path}}` and `{{actual}}` are bound by the detector and available in `message`.

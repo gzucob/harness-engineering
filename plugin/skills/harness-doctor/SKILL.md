@@ -44,6 +44,9 @@ yet, this is the first run for topology:
   `.gemini/GEMINI.md`) for which ones exist, and bind the variable to whichever
   of those is **not** `{{sot}}`. This is what lets a divergence check measure
   the pointers without also measuring the source.
+- **Resolve `{{adr}}` from `docs/adr/*.md`**, if that directory exists and holds
+  any file — empty (a real `0`, not `unknown`) if the project keeps no ADR log
+  at all.
 - **Topology: packages are `n`, not 1.** Do not assume a single package, and do
   not walk the tree matching a hardcoded list of manifests — that is the allowlist
   anti-pattern this plugin exists to kill, and it drops a legacy
