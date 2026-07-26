@@ -62,11 +62,20 @@
   why: >
     A gate nobody can pass does not get respected, it gets switched off — and it
     takes the credibility of every other gate with it. Coverage also measures
-    lines executed, not behaviour verified.
+    lines executed, not behaviour verified. This detector only reads config
+    files — it cannot see whether this exact gate is already live in CI and
+    passing today. Treat a fail here as "a newly-adopted threshold this high
+    is a known risk", not as a claim about this specific repository's current
+    state.
   severity: MEDIUM
   message: >
-    A project-wide coverage gate of 90%+ is configured. On any codebase not
-    already there, this is unreachable, and unreachable gates get disabled.
-    Fix: gate the diff instead — changed lines must be covered — and ratchet the
-    total so it may not fall. Both are passable today at any starting point.
+    A project-wide coverage gate of 90%+ is configured. On a project that just
+    adopted this number, it tends to be unreachable, and unreachable gates get
+    disabled — that is the risk this check exists to flag. If this gate is
+    already in production and passing in your CI today, that risk already
+    didn't happen: reject this proposal and say so, rather than reading this
+    message as a claim about your repository right now.
+    Fix, if the gate is not actually passing today: gate the diff instead —
+    changed lines must be covered — and ratchet the total so it may not fall.
+    Both are passable today at any starting point.
   recipe: coverage-ratchet

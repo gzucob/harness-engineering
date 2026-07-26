@@ -65,16 +65,22 @@
   why: >
     A second (or third) agent config file existing at once is sanctioned —
     the second agent's arrival is exactly what creates it. What it forbids is
-    that file holding a second copy of the rules instead of a pointer. Counting
-    *how many* such files exist cannot tell a pointer from a copy; a pointer has
-    no state to diverge, so it never grows — a copy does. 24 lines covers a
-    handful of 4-6 line pointers; past it, one of them has grown real rules.
+    that file holding a second copy of the rules instead of a pointer. Line
+    count is a proxy, not proof: it cannot tell a pointer from a copy, or a
+    copy from a file that is legitimately longer for some other reason (an
+    onboarding file that states outright it does not restate the rules, for
+    instance). 24 lines covers a handful of 4-6 line pointers; past it, treat
+    a fail as "worth a look", not as a confirmed copy — read the file before
+    accepting the failure.
   severity: MEDIUM
   message: >
     {{actual}} lines total across the non-source agent config files
-    ({{path}}). A pointer repeats no rule and stays a few lines; this has grown
-    past what pointing requires, which means at least one of them now disagrees
-    with {{sot}} about something, or will within months.
-    Fix: keep {{sot}} as the source and cut every other file back to a 4-6 line
-    pointer naming it, repeating nothing.
+    ({{path}}). Past ~24 lines a pointer has usually grown real rules — but
+    line count alone cannot prove that. Before fixing anything: read {{path}}
+    and check whether it actually repeats a rule from {{sot}}, or is long for
+    some other legitimate reason (e.g. it says explicitly it isn't a rules
+    copy). If it doesn't duplicate anything, this failure is a false
+    positive — reject the proposal and say why.
+    Fix, if it does duplicate: keep {{sot}} as the source and cut every other
+    file back to a 4-6 line pointer naming it, repeating nothing.
   recipe: config-pointers
