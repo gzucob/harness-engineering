@@ -53,3 +53,32 @@
     actually run (git, the task runner, the test command) so the happy path
     stops prompting.
   recipe: permission-allowlist
+
+- id: commit-convention-documented
+  axis: workflow
+  title: The commit-message convention already in use is written down
+  detect:
+    type: file_contains
+    path:
+      - "{{sot}}"
+      - "{{rules}}"
+      - "{{other_agent_files}}"
+      - "{{adr}}"
+    pattern: "(?i)^#{1,6}\\s+.*\\bcommit\\s+(message|convention|style|format)s?\\b"
+    pass_if: "> 0"
+  why: >
+    A project settles into a commit-message shape by repetition long before
+    anyone writes it down — an agent cannot read that history as a rule, so
+    the next commit it writes either copies whatever happened to be nearby
+    or invents its own. The convention only exists to the agent once it is
+    named where the index routes — the same gap core-beliefs-exists and
+    golden-principles-documented already close for their own properties.
+  severity: LOW
+  message: >
+    No documented commit-message convention found in {{sot}}, {{rules}},
+    {{other_agent_files}} or the ADR log.
+    Fix: read the real git log first — the convention almost always already
+    exists in practice (Conventional Commits, a ticket-id prefix, something
+    else entirely) — then write down the one this project actually uses,
+    never a generic one it doesn't.
+  recipe: commit-convention

@@ -1,11 +1,13 @@
 # Plano de implementação
 
 > Fases 0–2 fechadas. Fase 3 tem schema e skill escritos mas ainda não passou
-> pelo critério de saída (rodar 3× num repo real). Fase 4 (ADOPT) e a maior
-> parte da Fase 5 (acervo de receitas) não começaram. A Fase 6 já tem uma
-> resposta parcial — `harness-cookme` — construída fora de ordem quando os
-> pontos de entrada foram redesenhados e fundidos numa porta única; ver nota
-> na própria fase.
+> pelo critério de saída (rodar 3× num repo real). Fase 4 (ADOPT) tem a skill
+> escrita e validada uma vez contra um fixture externo real (`docauto`) —
+> falta pelo menos mais um fixture de stack diferente pra fechar de verdade.
+> Fase 5 (acervo de receitas) tem 5 das 19 receitas escritas, 2 validadas de
+> verdade nesse mesmo fixture. A Fase 6 já tem uma resposta parcial —
+> `harness-cookme` — construída fora de ordem quando os pontos de entrada foram
+> redesenhados e fundidos numa porta única; ver nota na própria fase.
 > Decisões de arquitetura fechadas depois deste plano não são repetidas
 > aqui — só apontadas na fase correspondente.
 
@@ -160,7 +162,7 @@ marca `obsolete`.
 
 ---
 
-## Fase 4 — Executar receita + ADOPT ⬜ não iniciada
+## Fase 4 — Executar receita + ADOPT 🟡 desenhada e validada uma vez, ainda não fechada
 
 **Objetivo:** a segunda primitiva.
 
@@ -169,23 +171,68 @@ marca `obsolete`.
 - ADOPT: uma proposta = um commit; só toca no que a proposta declarou
 - Geração de envelope quando um agente novo aparece (é uma receita como outra)
 
-`harness-advise/SKILL.md` diz isso com todas as letras: "Applying an accepted
-proposal is `adopt`, and it does not exist yet." O adiamento é deliberado, não
-rejeitado — ADOPT é o próximo passo natural depois que a Fase 3 estiver
+`harness-advise/SKILL.md` dizia isso com todas as letras: "Applying an accepted
+proposal is `adopt`, and it does not exist yet." O adiamento era deliberado, não
+rejeitado — ADOPT era o próximo passo natural depois que a Fase 3 estivesse
 validada, não algo que perdeu prioridade.
+
+**Status real:** `plugin/skills/harness-adopt/SKILL.md` escrito. Lê uma
+proposta `accepted`, carrega a receita que ela referencia (para e reporta se
+não existir), segue Inventory/Runtime/Build da receita só tocando o que
+`touches` declarou, roda o `## Done criterion` de verdade antes de marcar
+`applied`, um commit por proposta, revertível sozinho. "Geração de envelope"
+não ganhou receita própria nesta rodada — o desenho do ADOPT já é agnóstico
+ao nome da receita, então cobre isso estruturalmente no dia em que essa
+receita existir.
+
+**Validação real feita nesta rodada:** contra `docauto` (repo externo, real,
+monorepo poliglota), numa branch descartável (`test/harness-adopt-validation`,
+nunca mesclada) — procedimento em `docs/rules/RULES_FIXTURE_TESTING.md` (regra
+nova, nascida desta rodada). Duas propostas reais aceitas e adotadas de
+verdade (`git-hooks-versioned` → `git-hook-tier`; `commit-convention-documented`
+→ `commit-convention`), cada uma seu próprio commit, critério de pronto
+conferido rodando o comando de verdade, `git show --stat` confirmando que
+nada além do `touches` declarado mudou. Resultado reportado ao dono do
+`docauto` antes de qualquer decisão sobre a branch — ele decide o que fazer
+com ela.
+
+**O que ainda falta para fechar de verdade:** uma fixture só prova o desenho
+uma vez, contra um tipo de projeto. `boundary-test-exists` e
+`coverage-gate-reachable` são `scope: package` e nunca foram exercitados por
+`adopt` (as receitas que respondem a eles — `boundary-test`,
+`coverage-ratchet` — continuam `pending`); "geração de envelope" nunca teve
+uma receita própria pra testar o caminho `scope: package` do jeito que o
+Objetivo original desta fase previa. Fechar de verdade pede rodar contra pelo
+menos mais um fixture de stack bem diferente (Java, ou um legado bagunçado,
+per Fase 5).
 
 **Critério de saída:** aceitar uma proposta gera exatamente os arquivos que ela
 declarou, o critério de pronto passa, e o commit é revertível sozinho.
 
 ---
 
-## Fase 5 — O acervo de receitas ⬜ começou, 1/18 receitas
+## Fase 5 — O acervo de receitas 🟡 5/19 receitas, 1 fixture real em uso
 
-**Status real:** `plugin/recipes/README.md` já é a tabela de rastreamento que
-esta fase previa — 18 receitas mapeadas a partir dos checks das fases 1-2, uma
-escrita (`lean-index`, respondendo `sot-exists`/`sot-size`), **sem fixture
-ainda**. As outras 17 estão `pending`. O próprio README já registra o risco
-mais abaixo nesta seção ("escrever receitas antes das fixtures").
+**Status real:** `plugin/recipes/README.md` agora rastreia **19** receitas (a
+lista original de 18 mais `commit-convention`, ver a lacuna fechada abaixo) —
+5 escritas: `lean-index` (**sem fixture ainda**), `quality-gate`,
+`git-hook-tier`, `precommit-guard` e `commit-convention`. `git-hook-tier` e
+`commit-convention` foram validadas de verdade contra `docauto` (monorepo
+poliglota real e externo) nesta rodada — critério de pronto conferido de
+verdade, um commit cada, boundary provado por `git show --stat`; `quality-gate`
+e `precommit-guard` ficam **Hypothesis** porque os dois checks que respondem já
+passavam nesse mesmo fixture — não havia nada lá pra adotar, então nada foi
+provado ainda para essas duas. As outras 14 continuam `pending`. O próprio
+README já registra o risco desta seção ("escrever receitas antes das
+fixtures").
+
+**Lacuna fechada nesta rodada:** o item 5 do Objetivo abaixo ("convenção de
+commit") não tinha check nem receita em lugar nenhum do registro de 22 checks
+que a Fase 2 fechou — uma inconsistência real entre a narrativa desta fase e
+o que a Fase 2 de fato construiu. Corrigido: `commit-convention-documented`
+(check novo, axis `workflow`, `plugin/checks/workflow.yaml`) + a receita
+`commit-convention`, informados pelo `git log` real do `docauto` (Conventional
+Commits já em uso na prática, não documentado em lugar nenhum ali).
 
 **Objetivo:** o conteúdo real do plugin. Nesta ordem:
 
@@ -199,7 +246,9 @@ mais abaixo nesta seção ("escrever receitas antes das fixtures").
 **Critério de saída — e reserve tempo para isto:** 2 ou 3 **repos de fixture**
 (um Java, um Node, um legado bagunçado) onde cada receita roda e o critério de
 pronto é conferido. Receita não se testa como código se testa; sem fixture você
-escreve seis e não sabe se alguma presta.
+escreve seis e não sabe se alguma presta. `docauto` já conta como o primeiro
+(um monorepo Python+Node real); falta pelo menos mais um stack bem diferente
+pra fechar de verdade.
 
 ---
 
@@ -233,27 +282,63 @@ Depois de revisar ao vivo o que fazer com a lacuna que isso deixou, o
   honesto quando nem existe receita ainda (ex.: "getters/setters
   proibidos" e "migrações obrigatórias" hoje não têm nenhuma).
 
+**Correções vindas de rodar contra projetos reais.** Rodar o `cookme` de
+verdade (`harness-contribution`, issues #2 e #5, ambas fechadas) expôs quatro
+lacunas, todas corrigidas:
+
+- A Seção 2 permitia pergunta fechada — um caso real virou múltipla escolha
+  genérica ("Ferramenta de automação"), que se propagou sem correção até a
+  Seção 3. As duas perguntas-semente agora são **obrigatoriamente abertas**.
+- Projeto sem repositório git ainda — o caso mais comum para esta fase — não
+  tinha previsão nem na Seção 1 do `cookme` nem no `git status --short` final
+  da Fase 4 do `harness-engineering`. Os dois agora sabem lidar com isso.
+- `QUALITY.md` era escrito literalmente vazio em vez de nomear a lacuna — hoje
+  leva a mesma linha honesta ("not graded yet") que `action-plan.md` já usava
+  para receita faltando.
+- O `harness-herald`, despachado pela Seção 7, identificava o harness errado ao
+  checar a presença de `~/.claude/` na máquina em vez do próprio
+  autoconhecimento — descoberto justamente rodando o caminho de escrita real
+  do `cookme` sob um harness que não era Claude Code.
+
+**Levantamento de requisitos mais completo — extensão pedida depois do desenho
+original.** A Seção 2 ganhou uma segunda etapa: depois da pergunta aberta "o
+que é o projeto", o agente itera sobre a resposta com perguntas de
+acompanhamento adaptativas — público-alvo, integrações externas, restrições
+fortes — só fechando o que a resposta inicial deixou em aberto. Sem número
+fixo de rodadas: para assim que der para nomear os domínios candidatos e
+aplicar os gates de `default-architecture-template.md` sem chutar. Mantém o
+espírito "mais leve que o caminho de projeto existente" — um número pequeno e
+limitado de perguntas, nunca um questionário de requisitos aberto.
+
 **Por que isto fica só no plano.** O `cookme` reabre parte de um comportamento
-anterior (parou de escrever direto no projeto) — mas o desenho (a pergunta de
-autorização, o papel do `action-plan.md`) ainda estava sendo ajustado na
-própria conversa em que foi construído. Fica registrado aqui, no plano, até
-parar de mudar.
+anterior (parou de escrever direto no projeto) — e mesmo depois da rodada de
+correções acima, o desenho da interview (que lacunas perguntar, quando parar)
+ainda pode mudar com mais uso real. Fica registrado aqui, no plano, até parar
+de mudar.
 
 **O que ainda falta para fechar de verdade:** o `action-plan.md` do `cookme`
-aponta para receitas (`quality-gate`, `boundary-test`, `coverage-ratchet`),
-mas todas ainda estão `pending` em `recipes/README.md` — e para "getters/
-setters proibidos" e "migrações obrigatórias" não existe nem receita
-`pending`, não tem pra onde apontar. Além disso não existe motor para
-executar nenhuma delas (Fase 4). "Quality gate rodando" continua não
-acontecendo de fato; o que mudou é que agora existe um caminho honesto até
-lá, em vez de silêncio.
+aponta para receitas (`quality-gate`, `boundary-test`, `coverage-ratchet`).
+`quality-gate` agora está escrita (Fase 5, mas ainda **Hypothesis** — sem
+fixture real que precisasse dela); `boundary-test` e `coverage-ratchet`
+continuam `pending` em `recipes/README.md`. Para "getters/setters proibidos"
+e "migrações obrigatórias" não existe nem receita `pending`, não tem pra onde
+apontar. O motor para executar qualquer uma delas (Fase 4, `harness-adopt`)
+agora existe e está em validação real — mas nada disso passou pelo `cookme`
+ainda, que continua apenas apontando o caminho, não construindo. "Quality
+gate rodando" continua não acontecendo de fato **a partir do `cookme`**; o
+que mudou é que o caminho honesto até lá agora tem um motor real do outro
+lado, não só um nome.
 
 **Critério de saída original:** pasta vazia → projeto com estrutura, quality
 gate rodando e primeiro ADR escrito, em menos de 10 perguntas. **Critério de
-saída atual:** pasta vazia → 2 perguntas de conteúdo + 1 de autorização →
+saída atual:** pasta vazia → 2 perguntas-semente abertas + acompanhamento
+adaptativo fechando lacunas (sem número fixo) + 1 pergunta de autorização →
 docs (reais ou propostos, conforme a resposta) + top-level + `action-plan.md`
 com receita e critério de pronto para cada item de ferramental — "rodando de
-verdade" continua bloqueado pela Fase 4.
+verdade" já tem motor (`harness-adopt`, Fase 4); o que falta agora é o
+`cookme` aprender a invocá-lo (não faz isso hoje, por desenho) e as receitas
+que o `action-plan.md` aponta terem fixture completo, não só a de
+`git-hook-tier`/`commit-convention`.
 
 ---
 

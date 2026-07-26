@@ -33,7 +33,9 @@ They are the production line, not the product.
 One front door (`harness-engineering`) routes to `cookme` (pre-code) or the
 autonomous `doctor`+`advise` pipeline. Proposals under `harness-engineering/`
 — never a change to the project — except `cookme`'s
-real-write path, gated by explicit authorization (`docs/plans/001`, Fase 6).
+real-write path, gated by explicit authorization (`docs/plans/001`, Fase 6),
+and `adopt`, which turns one already-`accepted` proposal into exactly the
+change it declared (`docs/plans/001`, Fase 4).
 
 ## Start here
 
@@ -50,7 +52,7 @@ real-write path, gated by explicit authorization (`docs/plans/001`, Fase 6).
 | `plugin/schemas/` | The formats: check, proposal, recipe, harness.yaml |
 | `plugin/checks/` | The check registry — **data, not code** |
 | `plugin/recipes/` | How to build a tool, per obligation |
-| `plugin/skills/` | The 5 runnable workflows (see Skills table) |
+| `plugin/skills/` | The 6 runnable workflows (see Skills table) |
 | `plugin/agents/` | The subagents: scanner (read), herald (top-file — proposed by default, real when `cookme` authorizes), orchestrator (sequencer) |
 | `plugin/references/` | The 8 axes — loaded on demand by `harness-engineering` |
 | `docs/rules/` | Durable rules for working in *this* repo |
@@ -62,6 +64,7 @@ real-write path, gated by explicit authorization (`docs/plans/001`, Fase 6).
 | Docs conventions — rules vs. plans | `docs/rules/RULES_DOCS.md` |
 | Product vs workshop; never run the plugin on this repo | `docs/rules/RULES_BOUNDARY.md` |
 | The one sanctioned way to test the plugin for real | `docs/rules/RULES_TESTING.md` |
+| Validating a recipe/`adopt` against a real external fixture | `docs/rules/RULES_FIXTURE_TESTING.md` |
 
 ## Skills
 
@@ -71,6 +74,7 @@ real-write path, gated by explicit authorization (`docs/plans/001`, Fase 6).
 | `harness-doctor` | Score a repository's environment |
 | `harness-advise` | Failing checks + proposed docs → proposals under `harness-engineering/` |
 | `harness-cookme` | Pre-code project → propose (or, if authorized, write for real) docs + a build plan from a short intent interview |
+| `harness-adopt` | An `accepted` proposal → build exactly what it declared, for real, one commit |
 | `harness-contribution` | The plugin misbehaved on a real project → open an issue here |
 
 ## Source of truth

@@ -205,9 +205,9 @@ to compare against this intent.
 Revisit what Section 5 routed into `golden-principles.md`. Those rules are
 mechanical/enforceable by definition — that's exactly why something needs to
 build or check them, and why they landed there instead of in
-`core-beliefs.md`. This skill does not build them — there is no ADOPT mode yet
-— so write them as a plan instead, the same shape `harness-engineering` writes
-for an existing
+`core-beliefs.md`. This skill does not build them — it does not invoke
+`harness-adopt` itself, by design — so write them as a plan instead, the same
+shape `harness-engineering` writes for an existing
 project's weak axes: `harness-engineering/action-plan.md`, one item per
 principle, each naming the `plugin/recipes/` entry that would build or
 enforce it (e.g. `quality-gate` for the CI/CD-and-automated-tests principle,
@@ -272,5 +272,6 @@ refine what's here.
   exception.
 - **Build the confirmed `golden-principles.md` rules itself.** Quality gate,
   boundary tests, coverage gate and the rest go into `action-plan.md` as a
-  plan, not as files this skill constructs directly — that is what a future
-  ADOPT mode is for, once it exists.
+  plan, not as files this skill constructs directly — that is what
+  `harness-adopt` is for, once a human accepts one of those plan items as a
+  real proposal.

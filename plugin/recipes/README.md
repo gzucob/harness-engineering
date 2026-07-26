@@ -16,9 +16,9 @@ not exist yet, `advise` says so in the proposal rather than pretending.
 | `config-pointers` | `no-duplicated-config` | pending |
 | `adr-bootstrap` | `adr-directory-exists`, `adr-numbering` | pending |
 | `retire-state-file` | `no-handwritten-state` | pending |
-| `quality-gate` | `quality-gate-exists`, `ci-exists` | pending |
-| `git-hook-tier` | `git-hooks-versioned` | pending |
-| `precommit-guard` | `secrets-not-committable` | pending |
+| `quality-gate` | `quality-gate-exists`, `ci-exists` | written, **no fixture yet** — both checks already pass on the fixture used for the others below (`docauto`), so there is nothing there to adopt |
+| `git-hook-tier` | `git-hooks-versioned` | written, **validated** against `docauto` (real, external monorepo) — done criterion passed for real |
+| `precommit-guard` | `secrets-not-committable` | written, **no fixture yet** — the check already passes on `docauto`, so there is nothing there to adopt |
 | `boundary-test` | `boundary-test-exists` | pending |
 | `traps-section` | `traps-documented` | pending |
 | `coverage-ratchet` | `coverage-gate-reachable` | pending |
@@ -29,6 +29,7 @@ not exist yet, `advise` says so in the proposal rather than pretending.
 | `anti-entropy-task` | `cleanup-task-scheduled` | pending |
 | `safety-nets-table` | `safety-nets-documented` | pending |
 | `permission-allowlist` | `harness-permission-allowlist` | pending |
+| `commit-convention` | `commit-convention-documented` | written, **validated** against `docauto` (real, external monorepo) — done criterion passed for real |
 
 ## Before writing the pending ones
 
